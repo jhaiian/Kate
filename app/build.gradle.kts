@@ -142,7 +142,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-session:1.11.1")
-    implementation("com.google.oboe:oboe:1.11.0")
+    implementation("com.google.oboe:oboe:1.11.2")
     implementation("io.coil-kt.coil3:coil-compose:3.6.3")
     implementation("io.github.kyant0:taglib:1.0.6")
     implementation("com.materialkolor:material-color-utilities:6.0.0")
