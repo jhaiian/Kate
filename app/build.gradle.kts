@@ -145,7 +145,7 @@ dependencies {
     implementation("com.google.oboe:oboe:1.11.0")
     implementation("io.coil-kt.coil3:coil-compose:3.6.3")
     implementation("io.github.kyant0:taglib:1.0.6")
-    implementation("com.materialkolor:material-color-utilities:6.0.0")
+    implementation("com.materialkolor:material-color-utilities:6.1.0")
     implementation("io.noties.markwon:core:4.6.2")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
 }
