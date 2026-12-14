@@ -146,6 +146,12 @@ private fun badgeFor(record: LrcLibRecord): Int = when {
     else -> R.string.lrclib_badge_plain
 }
 
+@Composable
+private fun voiceLabel(record: LrcLibRecord): String = listOfNotNull(
+    stringResource(R.string.lrclib_voice_duet).takeIf { record.hasDuet },
+    stringResource(R.string.lrclib_voice_background).takeIf { record.hasBackgroundVocals }
+).joinToString(" · ")
+
 private fun formatSeconds(seconds: Double): String {
     val total = seconds.toLong().coerceAtLeast(0L)
     return "%d:%02d".format(java.util.Locale.US, total / 60, total % 60)
@@ -342,6 +348,17 @@ private fun ResultList(records: List<LrcLibRecord>, onChoose: (LrcLibRecord) -> 
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 2.dp)
                     )
+                    val voices = voiceLabel(record)
+                    if (voices.isNotEmpty()) {
+                        Text(
+                            text = voices,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
                 }
                 Text(
                     text = stringResource(badgeFor(record)),

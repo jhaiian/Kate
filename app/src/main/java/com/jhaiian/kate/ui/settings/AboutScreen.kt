@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.LocalCafe
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
 import com.jhaiian.kate.R
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.ui.components.DocumentViewer
 import com.jhaiian.kate.ui.components.KateActionButton
 import com.jhaiian.kate.ui.components.KateIcon
@@ -72,6 +74,7 @@ private const val MIT_URL = "https://opensource.org/licenses/MIT"
 private const val LGPL_URL = "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
 private const val PATREON_URL = "https://patreon.com/Jhaiian"
 private const val KOFI_URL = "https://ko-fi.com/jhaiian"
+private const val BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/jhaiian"
 private const val PAYPAL_URL = "https://paypal.me/jhaiian"
 private const val INSTAPAY_URL = "https://github.com/jhaiian/jhaiian/blob/main/docs/Insta%20Pay.jpg"
 
@@ -125,7 +128,7 @@ fun appVersionName(context: Context): String = packageInfo(context)?.versionName
 @Composable
 private fun rememberOpenUrl(): (String) -> Unit {
     val uriHandler = LocalUriHandler.current
-    return remember<(String) -> Unit>(uriHandler) { { url -> runCatching { uriHandler.openUri(url) } } }
+    return remember<(String) -> Unit>(uriHandler) { { url -> attempt { uriHandler.openUri(url) } } }
 }
 
 @Composable
@@ -398,6 +401,7 @@ fun SupportScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     Spacer(modifier = Modifier.height(8.dp))
                     DonateButton(Icons.Outlined.FavoriteBorder, stringResource(R.string.support_patreon), true) { openUrl(PATREON_URL) }
                     DonateButton(Icons.Outlined.LocalCafe, stringResource(R.string.support_kofi), false) { openUrl(KOFI_URL) }
+                    DonateButton(Icons.Outlined.Coffee, stringResource(R.string.support_buymeacoffee), false) { openUrl(BUY_ME_A_COFFEE_URL) }
                     DonateButton(Icons.Outlined.Payments, stringResource(R.string.support_paypal), false) { openUrl(PAYPAL_URL) }
                     DonateButton(Icons.Outlined.QrCode2, stringResource(R.string.support_instapay), false) { openUrl(INSTAPAY_URL) }
                     Spacer(modifier = Modifier.height(20.dp))

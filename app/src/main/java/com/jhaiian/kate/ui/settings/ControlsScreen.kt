@@ -1,8 +1,9 @@
 package com.jhaiian.kate.ui.settings
 
 import android.app.Activity
+import android.graphics.drawable.AdaptiveIconDrawable
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Headset
@@ -35,18 +35,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.jhaiian.kate.R
 import com.jhaiian.kate.data.SystemControls
+import com.jhaiian.kate.ui.components.SquircleShape
 import com.jhaiian.kate.ui.components.kateChoiceText
 import com.jhaiian.kate.ui.theme.AppIcons
 import com.jhaiian.kate.ui.theme.AppLanguage
 import com.jhaiian.kate.ui.theme.LocalClintColors
+import kotlin.math.roundToInt
 
 private enum class ControlSlot { NOTIFICATION_1, NOTIFICATION_2, SINGLE, DOUBLE, TRIPLE, LONG }
 
@@ -201,6 +205,23 @@ fun ControlsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun AppIconPreview(variant: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val icon = remember(variant) { ContextCompat.getDrawable(context, AppIcons.drawableRes(variant)) as? AdaptiveIconDrawable }
+    Canvas(modifier = modifier) {
+        val layers = icon ?: return@Canvas
+        val side = size.width.roundToInt()
+        val bleed = (size.width * 0.25f).roundToInt()
+        drawIntoCanvas { canvas ->
+            listOf(layers.background, layers.foreground).forEach { layer ->
+                layer.setBounds(-bleed, -bleed, side + bleed, side + bleed)
+                layer.draw(canvas.nativeCanvas)
+            }
+        }
+    }
+}
+
+@Composable
 internal fun AppIdentitySection() {
     val colors = LocalClintColors.current
     val context = LocalContext.current
@@ -228,7 +249,9 @@ internal fun AppIdentitySection() {
         "sunset" to stringResource(R.string.app_icon_sunset),
         "ocean" to stringResource(R.string.app_icon_ocean),
         "mint" to stringResource(R.string.app_icon_mint),
-        "light" to stringResource(R.string.app_icon_light)
+        "light" to stringResource(R.string.app_icon_light),
+        "christmas" to stringResource(R.string.app_icon_christmas),
+        "doomsday" to stringResource(R.string.app_icon_doomsday)
     )
     Spacer(modifier = Modifier.height(20.dp))
     SectionHeader(stringResource(R.string.app_identity_title), colors.primary)
@@ -257,7 +280,6 @@ internal fun AppIdentitySection() {
         ) {
             AppIcons.Variants.forEach { variant ->
                 val selected = variant == icon
-                val (background, mark) = AppIcons.Swatches[variant] ?: (0xFF1A1226 to 0xFF8B5CF6)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
@@ -269,16 +291,14 @@ internal fun AppIdentitySection() {
                             }
                         }
                 ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
+                    AppIconPreview(
+                        variant = variant,
                         modifier = Modifier
                             .size(56.dp)
-                            .clip(CircleShape)
-                            .background(Color(background))
-                            .border(BorderStroke(if (selected) 3.dp else 1.dp, if (selected) colors.primary else colors.divider), CircleShape)
-                    ) {
-                        Box(modifier = Modifier.size(22.dp).clip(CircleShape).background(Color(mark)))
-                    }
+                            .border(BorderStroke(if (selected) 3.dp else 1.dp, if (selected) colors.primary else colors.divider), SquircleShape)
+                            .padding(if (selected) 3.dp else 1.dp)
+                            .clip(SquircleShape)
+                    )
                     Text(
                         text = iconLabels[variant].orEmpty(),
                         style = MaterialTheme.typography.labelMedium,

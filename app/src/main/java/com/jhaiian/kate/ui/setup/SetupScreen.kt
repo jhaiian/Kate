@@ -114,6 +114,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.documentfile.provider.DocumentFile
 import com.jhaiian.kate.R
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.LibraryStore
 import com.jhaiian.kate.data.MusicFolder
 import com.jhaiian.kate.data.SetupState
@@ -255,7 +256,7 @@ fun SetupScreen(
                             onAllow = {
                                 haptics.click()
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    runCatching { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                                    attempt { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
                                 }
                             }
                         )
@@ -786,7 +787,7 @@ private fun AccentSwatch(
 }
 
 private fun persistTree(context: Context, uri: Uri): String {
-    runCatching {
+    attempt {
         context.contentResolver.takePersistableUriPermission(
             uri,
             Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -832,7 +833,7 @@ private fun LibraryPage(metrics: PageMetrics) {
             minHeight = 52.dp,
             onClick = {
                 haptics.click()
-                runCatching { treeLauncher.launch(null) }
+                attempt { treeLauncher.launch(null) }
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -851,7 +852,7 @@ private fun LibraryPage(metrics: PageMetrics) {
                     onClick = {
                         haptics.click()
                         pendingLabel = volume.label
-                        runCatching { volumeLauncher.launch(volume.intent) }
+                        attempt { volumeLauncher.launch(volume.intent) }
                     },
                     modifier = Modifier
                         .fillMaxWidth()

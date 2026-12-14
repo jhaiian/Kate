@@ -41,6 +41,9 @@ data class LrcLibRecord(
     val key: String get() = "${source.name}:$id"
     val hasWords: Boolean get() = !wordSyncedLyrics.isNullOrBlank()
     val hasSynced: Boolean get() = hasWords || !syncedLyrics.isNullOrBlank()
+    private val parsed: Lyrics? by lazy(LazyThreadSafetyMode.NONE) { bestText?.let { LrcParser.parse(it) } }
+    val hasDuet: Boolean get() = parsed?.duet == true
+    val hasBackgroundVocals: Boolean get() = parsed?.lines?.any { it.voice == LyricLine.VOICE_BACKGROUND } == true
     val bestText: String?
         get() = wordSyncedLyrics?.takeIf { it.isNotBlank() }
             ?: syncedLyrics?.takeIf { it.isNotBlank() }
@@ -196,6 +199,8 @@ object LrcLib {
             .distinctBy { it.key }
             .sortedWith(
                 compareByDescending<LrcLibRecord> { it.hasWords }
+                    .thenByDescending { it.hasDuet }
+                    .thenByDescending { it.hasBackgroundVocals }
                     .thenBy { it.source == LyricsSource.LRCRED }
                     .thenBy { it.source.ordinal }
                     .thenByDescending { it.hasSynced }

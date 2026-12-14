@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import com.jhaiian.kate.ui.components.DialogButtonRole
+import com.jhaiian.kate.ui.components.KateSlider
 import com.jhaiian.kate.ui.components.KateWindowDialog
 import com.jhaiian.kate.ui.components.KateDialogActions
 import com.jhaiian.kate.ui.components.KateTextButton
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.outlined.FormatBold
 import androidx.compose.material.icons.outlined.HideImage
 import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,7 +84,7 @@ internal fun FineTuneSlider(
                 color = colors.primary
             )
         }
-        Slider(
+        KateSlider(
             value = shown.coerceIn(range.start, range.endInclusive),
             onValueChange = { dragging = it },
             onValueChangeFinished = {
@@ -166,7 +166,21 @@ private fun fontChoices(includeApp: Boolean): List<Pair<String, String>> {
 internal fun LyricsFontRow(settings: LookAndFeelSettings, onSettingsChange: (LookAndFeelSettings) -> Unit) {
     val colors = LocalClintColors.current
     var open by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val choices = fontChoices(includeApp = true)
+    val failed = stringResource(R.string.font_import_failed)
+    var deleting by remember { mutableStateOf<String?>(null) }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val key = FontStore.import(context, uri)
+            if (key != null) {
+                onSettingsChange(settings.copy(lyricsFont = key))
+                open = false
+            } else {
+                Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     SettingsRow(
         icon = Icons.Outlined.FontDownload,
         title = stringResource(R.string.lyrics_font_title),
@@ -183,9 +197,31 @@ internal fun LyricsFontRow(settings: LookAndFeelSettings, onSettingsChange: (Loo
                 onSettingsChange(settings.copy(lyricsFont = it))
                 open = false
             },
-            onDismiss = { open = false }
+            onDismiss = { open = false },
+            addLabel = stringResource(R.string.font_add),
+            onAdd = { importer.launch(arrayOf("font/ttf", "font/otf", "font/*", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream")) },
+            onLongClick = { key -> if (FontStore.isFontKey(key)) deleting = key }
         )
     }
+    ConfirmDialog(
+        visible = deleting != null,
+        title = stringResource(R.string.font_delete_title),
+        message = stringResource(R.string.font_delete_message, deleting?.let { FontStore.label(it) }.orEmpty()),
+        confirmLabel = stringResource(R.string.font_remove),
+        onConfirm = {
+            deleting?.let { key ->
+                FontStore.delete(key)
+                onSettingsChange(
+                    settings.copy(
+                        fontStyle = if (settings.fontStyle == key) DisplayPreferences.DEFAULT_FONT_STYLE else settings.fontStyle,
+                        lyricsFont = if (settings.lyricsFont == key) LyricsPreferences.FONT_APP else settings.lyricsFont
+                    )
+                )
+            }
+            deleting = null
+        },
+        onDismiss = { deleting = null }
+    )
 }
 
 @Composable

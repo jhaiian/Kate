@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.ui.components.KateSlider
 import com.jhaiian.kate.ui.components.kateChoiceText
 import com.jhaiian.kate.ui.components.kateChoice
 import com.jhaiian.kate.ui.components.KateIcon
@@ -43,7 +44,6 @@ import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -600,7 +600,7 @@ private fun PreampCard(preampDb: Float, onChange: (Float) -> Unit, modifier: Mod
                 color = colors.primary
             )
         }
-        Slider(
+        KateSlider(
             value = preampDb,
             onValueChange = { value ->
                 val snapped = ((value / GAIN_STEP_DB).roundToInt() * GAIN_STEP_DB)

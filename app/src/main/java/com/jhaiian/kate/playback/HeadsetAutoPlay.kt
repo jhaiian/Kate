@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.AudioSettings
 import kotlin.math.roundToInt
 
@@ -81,7 +82,7 @@ internal class HeadsetAutoPlay(context: Context, private val onConnected: () -> 
     private fun applyStartVolume() {
         val percent = AudioSettings.startVolume
         if (percent <= 0) return
-        runCatching {
+        attempt {
             val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
             val min = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) audioManager.getStreamMinVolume(AudioManager.STREAM_MUSIC) else 0
             val index = (max * percent / 100f).roundToInt().coerceIn(min.coerceAtLeast(1), max)

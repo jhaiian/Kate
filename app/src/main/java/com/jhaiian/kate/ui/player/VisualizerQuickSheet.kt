@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +32,7 @@ import com.jhaiian.kate.R
 import com.jhaiian.kate.ui.components.MatchAppSystemBars
 import com.jhaiian.kate.ui.components.kateChoice
 import com.jhaiian.kate.ui.components.kateChoiceText
+import com.jhaiian.kate.ui.components.rememberKateSheetState
 import com.jhaiian.kate.ui.components.rememberSheetFlingConnection
 import com.jhaiian.kate.ui.settings.FineTuneSlider
 import com.jhaiian.kate.ui.settings.percentLabel
@@ -85,7 +85,7 @@ internal fun VisualizerQuickSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val look = LocalLookAndFeel.current
     val update = LocalLookAndFeelUpdate.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberKateSheetState(skipPartiallyExpanded = true)
     val styles = listOf(
         VisualizerPreferences.STYLE_OFF to stringResource(R.string.visualizer_style_off),
         VisualizerPreferences.STYLE_BARS to stringResource(R.string.visualizer_style_bars),

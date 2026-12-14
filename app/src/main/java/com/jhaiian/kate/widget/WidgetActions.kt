@@ -7,6 +7,7 @@ import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import com.jhaiian.kate.MainActivity
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.FavoritesStore
 import com.jhaiian.kate.data.LibraryTrackCache
 import com.jhaiian.kate.playback.PlayerController
@@ -121,7 +122,7 @@ class QuickPlayAction : ActionCallback {
         }
         val tracks = withContext(Dispatchers.IO) { runCatching { LibraryTrackCache.loadTracks(context) }.getOrDefault(emptyList()) }
         if (tracks.isEmpty()) {
-            runCatching { context.startActivity(openAppIntent(context)) }
+            attempt { context.startActivity(openAppIntent(context)) }
             return
         }
         withContext(Dispatchers.Main) {
@@ -131,7 +132,7 @@ class QuickPlayAction : ActionCallback {
                     FavoritesStore.ensureLoaded(context)
                     val favorites = FavoritesStore.favoriteTracks(tracks)
                     if (favorites.isEmpty()) {
-                        runCatching { context.startActivity(openAppIntent(context)) }
+                        attempt { context.startActivity(openAppIntent(context)) }
                     } else {
                         PlayerController.playAll(context, favorites)
                     }

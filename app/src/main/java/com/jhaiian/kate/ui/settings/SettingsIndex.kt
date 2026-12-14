@@ -53,6 +53,7 @@ val SettingsIndex = listOf(
     SettingsEntry(R.string.player_show_album_title, R.string.player_show_album_subtitle, "settings/look_and_feel/player", R.string.look_player_title),
     SettingsEntry(R.string.player_marquee_title, R.string.player_marquee_subtitle, "settings/look_and_feel/player", R.string.look_player_title),
     SettingsEntry(R.string.player_lyric_line_title, R.string.player_lyric_line_subtitle, "settings/look_and_feel/player", R.string.look_player_title),
+    SettingsEntry(R.string.player_lyric_line_voices_title, R.string.player_lyric_line_voices_subtitle, "settings/look_and_feel/player", R.string.look_player_title),
     SettingsEntry(R.string.look_section_artwork, 0, "settings/look_and_feel/player", R.string.look_player_title),
     SettingsEntry(R.string.player_art_shape_title, 0, "settings/look_and_feel/player", R.string.look_player_title),
     SettingsEntry(R.string.player_art_size_title, 0, "settings/look_and_feel/player", R.string.look_player_title),

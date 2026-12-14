@@ -179,7 +179,7 @@ fun LyricsMakerHost() {
 }
 
 private fun initialText(lyrics: Lyrics?): String =
-    lyrics?.lines
+    lyrics?.expandedLines
         ?.filter { it.text.isNotBlank() }
         ?.joinToString("\n") { LyricsTagWriter.voicePrefix(it.voice, lyrics.duet) + it.text }
         .orEmpty()
@@ -248,7 +248,7 @@ private fun LyricsMakerContent(track: Track, initial: Lyrics?, onClose: () -> Un
         val previous = if (lines.isNotEmpty()) {
             lines.toList()
         } else if (source != null && source.synced) {
-            source.lines.filter { it.text.isNotBlank() }.map { line ->
+            source.expandedLines.filter { it.text.isNotBlank() }.map { line ->
                 DraftLine(
                     text = LyricsTagWriter.voicePrefix(line.voice, source.duet) + line.text,
                     timeMs = line.timeMs,

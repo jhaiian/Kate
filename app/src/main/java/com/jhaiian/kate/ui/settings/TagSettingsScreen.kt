@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.ui.components.KateChip
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateDialogActions
@@ -399,7 +400,7 @@ private fun TagTextDialog(
     val focusRequester = remember { FocusRequester() }
     val submit = { if (text.isNotBlank()) onConfirm(text) }
     KateDialog(visible = visible, onDismiss = onDismiss) {
-        LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
+        LaunchedEffect(Unit) { attempt { focusRequester.requestFocus() } }
         Column(
             modifier = Modifier
                 .padding(horizontal = 24.dp)

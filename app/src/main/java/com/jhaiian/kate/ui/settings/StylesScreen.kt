@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.jhaiian.kate.R
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.OutputRoute
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.KateIcon
@@ -202,7 +203,7 @@ fun StylesScreen(
                             putExtra(Intent.EXTRA_STREAM, uri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                        runCatching { context.startActivity(Intent.createChooser(send, shareTitle)) }
+                        attempt { context.startActivity(Intent.createChooser(send, shareTitle)) }
                     } else {
                         Toast.makeText(context, exportFailedMessage, Toast.LENGTH_SHORT).show()
                     }

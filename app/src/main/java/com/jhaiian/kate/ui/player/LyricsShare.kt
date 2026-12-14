@@ -62,7 +62,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -103,6 +105,7 @@ import androidx.core.content.ContextCompat
 import com.jhaiian.kate.R
 import com.jhaiian.kate.data.LibraryTrackCache
 import com.jhaiian.kate.data.Lyrics
+import com.jhaiian.kate.data.LyricsOffsetStore
 import com.jhaiian.kate.data.Track
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.stats.WrappedExport
@@ -127,7 +130,8 @@ internal object LyricsCardRenderer {
         lines: List<String>,
         style: LyricCardStyle,
         accent: Int,
-        footer: String
+        footer: String,
+        branding: Boolean
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(CardWidth, CardHeight, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -205,7 +209,7 @@ internal object LyricsCardRenderer {
         canvas.drawText("“", pad - 12f, 520f, quotePaint)
 
         val lyricsTop = 500f
-        val lyricsBottom = CardHeight - 200f
+        val lyricsBottom = if (branding) CardHeight - 200f else CardHeight - pad
         val available = lyricsBottom - lyricsTop
         val lyricPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = textColor
@@ -230,16 +234,18 @@ internal object LyricsCardRenderer {
         layout.draw(canvas)
         canvas.restore()
 
-        val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (style == LyricCardStyle.ACCENT) textColor else accent
+        if (branding) {
+            val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = if (style == LyricCardStyle.ACCENT) textColor else accent
+            }
+            canvas.drawRoundRect(RectF(pad, CardHeight - pad - 44f, pad + 56f, CardHeight - pad - 36f), 4f, 4f, barPaint)
+            val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = softText
+                textSize = 34f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
+            canvas.drawText(footer, pad, CardHeight - pad, footerPaint)
         }
-        canvas.drawRoundRect(RectF(pad, CardHeight - pad - 44f, pad + 56f, CardHeight - pad - 36f), 4f, 4f, barPaint)
-        val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = softText
-            textSize = 34f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        }
-        canvas.drawText(footer, pad, CardHeight - pad, footerPaint)
         return bitmap
     }
 
@@ -357,23 +363,28 @@ private fun LyricsShareContent(track: Track, lyrics: Lyrics, onDismiss: () -> Un
     val haptics = LocalKateHaptics.current
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onDismiss)
-    val lines = remember(lyrics) {
-        lyrics.lines.map { it.text.trim() }.filter { it.isNotBlank() }
+    val entries = remember(lyrics) { lyrics.lines.withIndex().filter { it.value.text.isNotBlank() } }
+    val lines = remember(entries) { entries.map { it.value.text.trim() } }
+    val startIndex = remember(entries) {
+        val active = lyrics.activeIndex(LyricsOffsetStore.currentPositionMs())
+        entries.indexOfLast { it.index <= active }.coerceAtLeast(0)
     }
-    var selected by remember(lyrics) { mutableStateOf(if (lines.isEmpty()) emptyList() else listOf(0)) }
+    var selected by remember(lyrics) { mutableStateOf(if (lines.isEmpty()) emptyList() else listOf(startIndex)) }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (startIndex - 1).coerceAtLeast(0))
     var style by remember { mutableStateOf(if (track.artKey != null) LyricCardStyle.ARTWORK else LyricCardStyle.ACCENT) }
+    var branding by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     val accent = colors.primary.toArgb()
     val footer = stringResource(R.string.lyrics_card_footer)
     val chosen = selected.sorted().mapNotNull { lines.getOrNull(it) }
     var preview by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(chosen, style, accent) {
+    LaunchedEffect(chosen, style, accent, branding) {
         if (chosen.isEmpty()) {
             preview = null
             return@LaunchedEffect
         }
         preview = withContext(Dispatchers.Default) {
-            runCatching { LyricsCardRenderer.render(context, track, chosen, style, accent, footer) }.getOrNull()
+            runCatching { LyricsCardRenderer.render(context, track, chosen, style, accent, footer, branding) }.getOrNull()
         }
     }
     val fileName = "Kate-lyrics-${System.currentTimeMillis()}.png"
@@ -470,10 +481,10 @@ private fun LyricsShareContent(track: Track, lyrics: Lyrics, onDismiss: () -> Un
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         ) {
                             CardPreview(preview, Modifier.weight(1f))
-                            StylePicker(style, track.artKey != null) { style = it }
+                            StylePicker(style, track.artKey != null, branding, { style = it }) { branding = !branding }
                         }
                         Spacer(modifier = Modifier.width(16.dp))
-                        LineList(lines, selected, toggle, Modifier.weight(1f).fillMaxHeight())
+                        LineList(lines, selected, toggle, listState, Modifier.weight(1f).fillMaxHeight())
                     }
                 } else {
                     Column(modifier = Modifier.fillMaxSize()) {
@@ -484,8 +495,8 @@ private fun LyricsShareContent(track: Track, lyrics: Lyrics, onDismiss: () -> Un
                                 .height(previewHeight)
                                 .padding(top = 8.dp)
                         )
-                        StylePicker(style, track.artKey != null) { style = it }
-                        LineList(lines, selected, toggle, Modifier.weight(1f).fillMaxWidth())
+                        StylePicker(style, track.artKey != null, branding, { style = it }) { branding = !branding }
+                        LineList(lines, selected, toggle, listState, Modifier.weight(1f).fillMaxWidth())
                     }
                 }
             }
@@ -549,7 +560,13 @@ private fun CardPreview(bitmap: Bitmap?, modifier: Modifier) {
 }
 
 @Composable
-private fun StylePicker(selected: LyricCardStyle, hasArt: Boolean, onSelect: (LyricCardStyle) -> Unit) {
+private fun StylePicker(
+    selected: LyricCardStyle,
+    hasArt: Boolean,
+    branding: Boolean,
+    onSelect: (LyricCardStyle) -> Unit,
+    onToggleBranding: () -> Unit
+) {
     val colors = LocalClintColors.current
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -577,13 +594,30 @@ private fun StylePicker(selected: LyricCardStyle, hasArt: Boolean, onSelect: (Ly
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             )
         }
+        Text(
+            text = stringResource(R.string.lyrics_card_branding),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (branding) FontWeight.Bold else FontWeight.Medium,
+            color = kateChoiceText(branding),
+            modifier = Modifier
+                .kateChoice(branding)
+                .clickable(onClick = onToggleBranding)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+        )
     }
 }
 
 @Composable
-private fun LineList(lines: List<String>, selected: List<Int>, onToggle: (Int) -> Unit, modifier: Modifier) {
+private fun LineList(
+    lines: List<String>,
+    selected: List<Int>,
+    onToggle: (Int) -> Unit,
+    listState: LazyListState,
+    modifier: Modifier
+) {
     val colors = LocalClintColors.current
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier

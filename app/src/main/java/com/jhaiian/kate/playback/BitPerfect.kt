@@ -8,6 +8,7 @@ import android.media.AudioManager
 import android.media.AudioMixerAttributes
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.AudioSettings
 
 internal object BitPerfect {
@@ -94,7 +95,7 @@ internal object BitPerfect {
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     private fun applyMixer(audioManager: AudioManager, target: AudioDeviceInfo, sampleRate: Int, channelCount: Int, encoding: Int) {
-        runCatching {
+        attempt {
             val match = audioManager.getSupportedMixerAttributes(target).firstOrNull { mixer ->
                 val format = mixer.format
                 mixer.mixerBehavior == AudioMixerAttributes.MIXER_BEHAVIOR_BIT_PERFECT &&
@@ -121,6 +122,6 @@ internal object BitPerfect {
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     private fun clear(audioManager: AudioManager, target: AudioDeviceInfo) {
-        runCatching { audioManager.clearPreferredMixerAttributes(mediaAttributes, target) }
+        attempt { audioManager.clearPreferredMixerAttributes(mediaAttributes, target) }
     }
 }

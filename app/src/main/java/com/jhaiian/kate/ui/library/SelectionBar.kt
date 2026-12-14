@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.library
 
+import com.jhaiian.kate.data.AutoTagStore
 import com.jhaiian.kate.ui.tags.TagEditorRequest
 import androidx.compose.material.icons.filled.Sell
 import com.jhaiian.kate.ui.components.KateIcon
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.AddToQueue
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.Icon
@@ -204,6 +206,15 @@ internal fun BoxScope.SelectionOverlay(
                     TagEditorRequest.open(resolveTracks())
                     onClose()
                 }
+                SelectionAction(
+                    icon = Icons.Filled.AutoFixHigh,
+                    label = stringResource(R.string.auto_tag_action),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    haptics.click()
+                    AutoTagStore.request(resolveTracks())
+                    onClose()
+                }
             }
         }
     }
@@ -232,7 +243,7 @@ private fun SelectionAction(icon: ImageVector, label: String, modifier: Modifier
             style = MaterialTheme.typography.labelMedium,
             color = colors.onSurface,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 6.dp)
         )

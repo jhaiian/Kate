@@ -17,7 +17,7 @@ import java.net.URLEncoder
 import java.text.Normalizer
 import kotlin.math.abs
 
-enum class TagSource { MUSICBRAINZ, DEEZER, ITUNES }
+enum class TagSource { MUSICBRAINZ, DEEZER, ITUNES, AUDIODB }
 
 class TagMatch(
     val source: TagSource,
@@ -51,7 +51,7 @@ class TagMatch(
 }
 
 sealed interface TagLookupResult {
-    data class Found(val matches: List<TagMatch>) : TagLookupResult
+    data class Found(val matches: List<TagMatch>, val scores: List<Int> = emptyList()) : TagLookupResult
     data object NotFound : TagLookupResult
     data object Offline : TagLookupResult
 }
@@ -65,6 +65,8 @@ object TagLookup {
     private const val MAX_IMAGE_BYTES = 10 * 1024 * 1024
     private const val MAX_RESULTS = 15
     private const val DEEZER_DETAILS = 4
+    private const val AUDIODB_DETAILS = 3
+    private const val AUDIODB_API = "https://www.theaudiodb.com/api/v1/json/123"
     private const val MIN_SCORE = 15
     private val VariousArtists = setOf("variousartists", "various", "variosartistas", "verschiedeneinterpreten")
     private val Brackets = Regex("""\s*[(\[（【][^)\]）】]*[)\]）】]""")
@@ -117,6 +119,7 @@ object TagLookup {
                                 TagSource.MUSICBRAINZ -> musicBrainz(cleanTitle, cleanArtist, album, userAgent)
                                 TagSource.DEEZER -> deezer(cleanTitle, cleanArtist, userAgent)
                                 TagSource.ITUNES -> iTunes(cleanTitle, cleanArtist, userAgent)
+                                TagSource.AUDIODB -> audioDb(cleanTitle, cleanArtist, userAgent)
                             }
                         }.getOrNull()
                     }
@@ -131,12 +134,11 @@ object TagLookup {
                         .thenBy { it.first.year.toIntOrNull() ?: Int.MAX_VALUE }
                         .thenBy { it.first.source.ordinal }
                 )
-                .map { it.first }
             val seen = HashSet<String>()
-            val unique = ranked.filter { match ->
+            val unique = ranked.filter { (match, _) ->
                 seen.add(listOf(match.source.name, normalize(match.title), normalize(match.artist), normalize(match.album), match.year).joinToString("|"))
             }.take(MAX_RESULTS)
-            if (unique.isEmpty()) TagLookupResult.NotFound else TagLookupResult.Found(unique)
+            if (unique.isEmpty()) TagLookupResult.NotFound else TagLookupResult.Found(unique.map { it.first }, unique.map { it.second })
         }
 
     suspend fun downloadImage(context: Context, urls: List<String>): ByteArray? = withContext(Dispatchers.IO) {
@@ -327,6 +329,40 @@ object TagLookup {
             )
         }
     }
+
+    private fun audioDb(title: String, artist: String, userAgent: String): List<TagMatch>? {
+        if (artist.isEmpty()) return emptyList()
+        val json = getJson("$AUDIODB_API/searchtrack.php?s=${encode(artist)}&t=${encode(title)}", userAgent) ?: return null
+        val tracks = json.optJSONArray("track")?.let { objects(it) }.orEmpty()
+        return tracks.mapIndexed { index, item ->
+            val albumId = item.text("idAlbum")
+            val album = if (index < AUDIODB_DETAILS && albumId.isNotEmpty()) {
+                getJson("$AUDIODB_API/album.php?m=$albumId", userAgent)?.optJSONArray("album")?.optJSONObject(0)
+            } else {
+                null
+            }
+            val cover = album?.text("strAlbumThumb").orEmpty()
+            val coverHq = album?.text("strAlbumThumbHQ").orEmpty()
+            val artistName = item.text("strArtist")
+            TagMatch(
+                source = TagSource.AUDIODB,
+                id = item.text("idTrack"),
+                title = item.text("strTrack"),
+                artist = artistName,
+                album = item.text("strAlbum"),
+                albumArtist = album?.text("strArtist").orEmpty().ifEmpty { artistName },
+                year = album?.text("intYearReleased").orEmpty().take(4).takeIf { it.length == 4 && it != "0000" }.orEmpty(),
+                trackNumber = item.text("intTrackNumber").toIntOrNull()?.takeIf { it > 0 },
+                discNumber = item.text("intCD").toIntOrNull()?.takeIf { it > 1 },
+                genre = item.text("strGenre").ifEmpty { album?.text("strGenre").orEmpty() },
+                durationMs = item.text("intDuration").toLongOrNull() ?: 0L,
+                thumbUrl = cover.ifEmpty { null },
+                coverUrls = listOf(coverHq, cover).filter { it.isNotEmpty() }
+            )
+        }
+    }
+
+    private fun JSONObject.text(name: String): String = if (isNull(name)) "" else optString(name).trim()
 
     private fun objects(array: JSONArray): List<JSONObject> = (0 until array.length()).mapNotNull { array.optJSONObject(it) }
 

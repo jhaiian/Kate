@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import com.jhaiian.kate.attempt
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
@@ -70,7 +71,7 @@ object LibraryTrackCache {
         raw.split(ENTRY_DELIMITER).forEach { record ->
             val parts = record.split(FIELD_DELIMITER)
             if (parts.size < 17) return@forEach
-            runCatching {
+            attempt {
                 val version = parts.getOrNull(20)?.toIntOrNull() ?: 0
                 val entry = Entry(
                     uri = parts[0],
@@ -183,7 +184,7 @@ object LibraryTrackCache {
 
     fun save(context: Context, entries: List<Entry>) {
         val keepNames = entries.mapNotNull { it.artKey }.map { "$it.jpg" }.toSet()
-        runCatching {
+        attempt {
             artDir(context).listFiles()?.forEach { file ->
                 if (file.name !in keepNames) file.delete()
             }
@@ -213,7 +214,7 @@ object LibraryTrackCache {
                 entry.version.toString()
             ).joinToString(FIELD_DELIMITER)
         }
-        runCatching {
+        attempt {
             val file = cacheFile(context)
             val temp = File(file.parentFile, "${file.name}.tmp")
             temp.writeText(raw)
@@ -225,7 +226,7 @@ object LibraryTrackCache {
     }
 
     fun clear(context: Context) {
-        runCatching { cacheFile(context).delete() }
-        runCatching { artDir(context).listFiles()?.forEach { it.delete() } }
+        attempt { cacheFile(context).delete() }
+        attempt { artDir(context).listFiles()?.forEach { it.delete() } }
     }
 }

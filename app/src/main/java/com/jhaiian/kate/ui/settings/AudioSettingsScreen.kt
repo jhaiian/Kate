@@ -1,6 +1,7 @@
 package com.jhaiian.kate.ui.settings
 
 import android.media.AudioManager
+import com.jhaiian.kate.ui.components.KateSlider
 import com.jhaiian.kate.ui.components.kateChoiceText
 import com.jhaiian.kate.ui.components.kateChoice
 import com.jhaiian.kate.ui.components.KateIcon
@@ -67,7 +68,6 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Usb
 import androidx.compose.material.icons.outlined.Waves
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -563,7 +563,7 @@ internal fun KateSlider(
     steps: Int = 0
 ) {
     val colors = LocalClintColors.current
-    Slider(
+    KateSlider(
         value = value,
         onValueChange = onValueChange,
         valueRange = range,

@@ -1,5 +1,6 @@
 package com.jhaiian.kate.widget
 
+import com.jhaiian.kate.ui.components.KateSlider
 import com.jhaiian.kate.ui.components.buttonTint
 import com.jhaiian.kate.ui.components.KateIconButton
 import android.appwidget.AppWidgetManager
@@ -47,7 +48,6 @@ import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.LinearScale
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -217,7 +217,7 @@ private fun WidgetConfigScreen(
                                 color = colors.primary
                             )
                         }
-                        Slider(
+                        KateSlider(
                             value = settings.opacity.toFloat(),
                             onValueChange = { value ->
                                 val snapped = ((value / 5f).roundToInt() * 5).coerceIn(0, 100)

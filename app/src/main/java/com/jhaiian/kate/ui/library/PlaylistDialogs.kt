@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.library
 
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateDialogActions
 import com.jhaiian.kate.ui.components.DialogButtonRole
@@ -201,7 +202,7 @@ internal fun PlaylistNameDialog(
     LaunchedEffect(visible) {
         if (visible) {
             delay(NameFocusDelayMillis)
-            runCatching { focusRequester.requestFocus() }
+            attempt { focusRequester.requestFocus() }
         }
     }
     KateDialog(visible = visible, onDismiss = onDismiss) {

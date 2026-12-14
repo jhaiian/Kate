@@ -8,19 +8,46 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
+import com.jhaiian.kate.R
+import com.jhaiian.kate.attempt
 import java.util.Locale
 
 object AppIcons {
     const val DEFAULT = "default"
-    val Variants = listOf(DEFAULT, "midnight", "sunset", "ocean", "mint", "light")
-    val Swatches = mapOf(
-        DEFAULT to (0xFF1A1226 to 0xFF8B5CF6),
-        "midnight" to (0xFF0B0B0F to 0xFF8B5CF6),
-        "sunset" to (0xFFF97316 to 0xFF0F0A16),
-        "ocean" to (0xFF0284C7 to 0xFF0F0A16),
-        "mint" to (0xFF10B981 to 0xFF0F0A16),
-        "light" to (0xFFF4F1FF to 0xFF8B5CF6)
-    )
+    val Variants = listOf(DEFAULT, "midnight", "sunset", "ocean", "mint", "light", "christmas", "doomsday")
+
+    fun backgroundRes(variant: String): Int = when (variant) {
+        "midnight" -> R.drawable.ic_launcher_background_midnight
+        "sunset" -> R.drawable.ic_launcher_background_sunset
+        "ocean" -> R.drawable.ic_launcher_background_ocean
+        "mint" -> R.drawable.ic_launcher_background_mint
+        "light" -> R.drawable.ic_launcher_background_light
+        "christmas" -> R.drawable.ic_launcher_background_christmas
+        "doomsday" -> R.drawable.ic_launcher_background_doomsday
+        else -> R.drawable.ic_launcher_background
+    }
+
+    fun foregroundRes(variant: String): Int = when (variant) {
+        "midnight" -> R.drawable.ic_launcher_foreground_midnight
+        "sunset" -> R.drawable.ic_launcher_foreground_sunset
+        "ocean" -> R.drawable.ic_launcher_foreground_ocean
+        "mint" -> R.drawable.ic_launcher_foreground_mint
+        "light" -> R.drawable.ic_launcher_foreground_light
+        "christmas" -> R.drawable.ic_launcher_foreground_christmas
+        "doomsday" -> R.drawable.ic_launcher_foreground_doomsday
+        else -> R.drawable.ic_launcher_foreground
+    }
+
+    fun drawableRes(variant: String): Int = when (variant) {
+        "midnight" -> R.mipmap.ic_launcher_midnight
+        "sunset" -> R.mipmap.ic_launcher_sunset
+        "ocean" -> R.mipmap.ic_launcher_ocean
+        "mint" -> R.mipmap.ic_launcher_mint
+        "light" -> R.mipmap.ic_launcher_light
+        "christmas" -> R.mipmap.ic_launcher_christmas
+        "doomsday" -> R.mipmap.ic_launcher_doomsday
+        else -> R.mipmap.ic_launcher
+    }
 
     private fun component(context: Context, variant: String): ComponentName =
         ComponentName(context.packageName, "com.jhaiian.kate.Launcher" + variant.replaceFirstChar { it.uppercase() })
@@ -37,7 +64,7 @@ object AppIcons {
     fun apply(context: Context, variant: String) {
         if (variant !in Variants) return
         val pm = context.packageManager
-        runCatching {
+        attempt {
             pm.setComponentEnabledSetting(component(context, variant), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
             Variants.filter { it != variant }.forEach { other ->
                 pm.setComponentEnabledSetting(component(context, other), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)

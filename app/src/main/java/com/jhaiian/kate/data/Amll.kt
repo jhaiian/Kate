@@ -1,6 +1,7 @@
 package com.jhaiian.kate.data
 
 import android.content.Context
+import com.jhaiian.kate.attempt
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -66,7 +67,7 @@ object Amll {
         if (!fresh) {
             val downloaded = get(INDEX_URL, userAgent)
             if (downloaded != null && downloaded.contains("rawLyricFile")) {
-                runCatching { file.writeText(downloaded) }
+                attempt { file.writeText(downloaded) }
             }
         }
         if (!file.isFile) return null

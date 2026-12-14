@@ -1,5 +1,6 @@
 package com.jhaiian.kate.data
 
+import com.jhaiian.kate.attempt
 import org.w3c.dom.Element
 import org.w3c.dom.Node
 import java.io.ByteArrayInputStream
@@ -106,8 +107,8 @@ object WordLyrics {
     fun parseTtml(document: String): List<TimedLine> {
         val factory = DocumentBuilderFactory.newInstance()
         factory.isNamespaceAware = true
-        runCatching { factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-        runCatching { factory.isExpandEntityReferences = false }
+        attempt { factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
+        attempt { factory.isExpandEntityReferences = false }
         val doc = factory.newDocumentBuilder().parse(ByteArrayInputStream(document.toByteArray(Charsets.UTF_8)))
         val paragraphs = doc.getElementsByTagNameNS(TT_NS, "p").let { list ->
             if (list.length > 0) list else doc.getElementsByTagName("p")

@@ -33,6 +33,7 @@ object PlayerStylePreferences {
     private const val KEY_SHOW_ALBUM = "player_show_album"
     private const val KEY_MARQUEE = "player_marquee"
     private const val KEY_LYRIC_LINE = "player_lyric_line"
+    private const val KEY_LYRIC_LINE_VOICES = "player_lyric_line_voices"
     private const val KEY_QUICK_ACTIONS = "player_quick_actions"
     private const val KEY_SKIP_BUTTONS = "player_skip_buttons"
     private const val KEY_ART_SHADOW = "player_art_shadow"
@@ -139,6 +140,7 @@ object PlayerStylePreferences {
     const val DEFAULT_SHOW_ALBUM = false
     const val DEFAULT_MARQUEE = true
     const val DEFAULT_LYRIC_LINE = true
+    const val DEFAULT_LYRIC_LINE_VOICES = true
     const val DEFAULT_QUICK_ACTIONS = false
     const val DEFAULT_SKIP_BUTTONS = SKIP_TRACKS
     const val DEFAULT_ART_SHADOW = true
@@ -303,6 +305,8 @@ object PlayerStylePreferences {
 
     fun getLyricLine(context: Context): Boolean = getFlag(context, KEY_LYRIC_LINE, DEFAULT_LYRIC_LINE)
 
+    fun getLyricLineVoices(context: Context): Boolean = getFlag(context, KEY_LYRIC_LINE_VOICES, DEFAULT_LYRIC_LINE_VOICES)
+
     fun getQuickActions(context: Context): Boolean = getFlag(context, KEY_QUICK_ACTIONS, DEFAULT_QUICK_ACTIONS)
 
     fun getSkipButtons(context: Context): String =
@@ -348,6 +352,7 @@ object PlayerStylePreferences {
         showAlbum: Boolean,
         marquee: Boolean,
         lyricLine: Boolean,
+        lyricLineVoices: Boolean,
         quickActions: Boolean,
         skipButtons: String,
         artShadow: Boolean,
@@ -381,6 +386,7 @@ object PlayerStylePreferences {
             .putBoolean(KEY_SHOW_ALBUM, showAlbum)
             .putBoolean(KEY_MARQUEE, marquee)
             .putBoolean(KEY_LYRIC_LINE, lyricLine)
+            .putBoolean(KEY_LYRIC_LINE_VOICES, lyricLineVoices)
             .putBoolean(KEY_QUICK_ACTIONS, quickActions)
             .putString(KEY_SKIP_BUTTONS, skipButtons)
             .putBoolean(KEY_ART_SHADOW, artShadow)

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.jhaiian.kate.attempt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -101,7 +102,7 @@ object PlaylistStore {
         val context = appContext ?: return
         val snapshot = playlists
         scope.launch {
-            runCatching {
+            attempt {
                 val target = File(context.filesDir, FILE_NAME)
                 val temp = File(context.filesDir, "$FILE_NAME.tmp")
                 temp.writeText(serialize(snapshot))

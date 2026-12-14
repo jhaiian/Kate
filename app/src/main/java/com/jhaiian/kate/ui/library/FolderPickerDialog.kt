@@ -1,6 +1,7 @@
 package com.jhaiian.kate.ui.library
 
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.ui.components.KateSheetWindowInsets
 import com.jhaiian.kate.ui.components.MatchAppSystemBars
 import com.jhaiian.kate.ui.components.KateIcon
@@ -44,7 +45,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +64,7 @@ import com.jhaiian.kate.data.DetectedVolume
 import com.jhaiian.kate.data.MusicFolder
 import com.jhaiian.kate.data.detectStorageVolumes
 import com.jhaiian.kate.data.labelForTreeUri
+import com.jhaiian.kate.ui.components.rememberKateSheetState
 import com.jhaiian.kate.ui.components.rememberSheetFlingConnection
 import com.jhaiian.kate.ui.components.rememberSheetMaxHeight
 import com.jhaiian.kate.ui.settings.RowDivider
@@ -83,13 +84,13 @@ fun FolderPickerDialog(
 ) {
     val colors = LocalClintColors.current
     val context = LocalContext.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberKateSheetState(skipPartiallyExpanded = true)
     val volumes = remember { detectStorageVolumes(context) }
     var pendingLabel by remember { mutableStateOf("Storage") }
 
     val treeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
-            runCatching {
+            attempt {
                 context.contentResolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -104,7 +105,7 @@ fun FolderPickerDialog(
     val volumeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data
         if (uri != null) {
-            runCatching {
+            attempt {
                 context.contentResolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION

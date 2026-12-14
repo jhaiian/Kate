@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.exifinterface.media.ExifInterface
+import com.jhaiian.kate.attempt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -215,10 +216,11 @@ object ArtistImageStore {
     private fun importImage(context: Context, uri: Uri, target: File): Boolean {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use {
+        val opened = resolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, bounds)
             true
-        } ?: return false
+        }
+        if (opened != true) return false
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
         var sample = 1
         while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_CUSTOM_SIZE) sample *= 2
@@ -295,7 +297,7 @@ object ArtistImageStore {
 
     private fun registerNetworkCallback(context: Context) {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return
-        runCatching {
+        attempt {
             manager.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
                     scope.launch { networkVersion++ }

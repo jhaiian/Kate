@@ -15,15 +15,19 @@ if (localPropertiesFile.exists()) {
 
 android {
     namespace = "com.jhaiian.kate"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "com.jhaiian.kate"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         externalNativeBuild {
             cmake {
@@ -127,7 +131,7 @@ dependencies {
     implementation("androidx.documentfile:documentfile:1.1.0")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
 
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -142,10 +146,10 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-session:1.11.1")
-    implementation("com.google.oboe:oboe:1.11.0")
-    implementation("io.coil-kt.coil3:coil-compose:3.6.3")
+    implementation("com.google.oboe:oboe:1.11.2")
+    implementation("io.coil-kt.coil3:coil-compose:3.7.0")
     implementation("io.github.kyant0:taglib:1.0.6")
-    implementation("com.materialkolor:material-color-utilities:6.0.0")
+    implementation("com.materialkolor:material-color-utilities:6.1.0")
     implementation("io.noties.markwon:core:4.6.2")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
 }

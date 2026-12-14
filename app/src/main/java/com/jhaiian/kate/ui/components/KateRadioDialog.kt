@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -165,7 +164,7 @@ fun KateRadioHost() {
                     color = colors.onSurface,
                     modifier = Modifier.padding(top = 20.dp)
                 )
-                Slider(
+                KateSlider(
                     value = mix,
                     onValueChange = { value ->
                         mix = value

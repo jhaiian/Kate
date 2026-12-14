@@ -195,12 +195,13 @@ private class SheetGeometry(
     private val bottomMarginPx: Float,
     private val miniHeightPx: Float,
     private val startPx: () -> Float,
+    private val endPx: () -> Float,
     private val bottomPx: () -> Float,
     private val appear: () -> Float
 ) {
     fun collapsedLeft(): Float = startPx() + sideMarginPx
 
-    fun collapsedWidth(): Float = (widthPx - startPx() - sideMarginPx * 2f).coerceAtLeast(0f)
+    fun collapsedWidth(): Float = (widthPx - startPx() - endPx() - sideMarginPx * 2f).coerceAtLeast(0f)
 
     fun collapsedTop(): Float {
         val resting = heightPx - bottomPx() - bottomMarginPx - miniHeightPx
@@ -229,6 +230,7 @@ fun PlayerSheet(
     track: Track,
     windowWidthSizeClass: WindowWidthSizeClass,
     collapsedStartPx: () -> Float,
+    collapsedEndPx: () -> Float,
     collapsedBottomPx: () -> Float,
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
@@ -295,6 +297,7 @@ fun PlayerSheet(
             bottomMarginPx = with(density) { (if (docked) 0.dp else MiniPlayerVerticalMargin).toPx() },
             miniHeightPx = miniHeightPx,
             startPx = collapsedStartPx,
+            endPx = collapsedEndPx,
             bottomPx = collapsedBottomPx,
             appear = { appear.value }
         )

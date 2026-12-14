@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.jhaiian.kate.R
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.OutputRoute
 import org.json.JSONArray
 import org.json.JSONObject
@@ -138,7 +139,7 @@ object StyleCodec {
                 List::class.java -> json.optJSONArray(field.name)?.let { array -> List(array.length()) { array.optString(it) } }
                 else -> null
             }
-            if (value != null) runCatching { field.set(target, value) }
+            if (value != null) attempt { field.set(target, value) }
         }
         return target
     }
@@ -203,7 +204,7 @@ object StyleStore {
                     .put("settings", StyleCodec.toJson(style.settings))
             )
         }
-        runCatching {
+        attempt {
             val file = File(context.filesDir, FILE_NAME)
             val temp = File(context.filesDir, "$FILE_NAME.tmp")
             temp.writeText(JSONObject().put("styles", array).toString())

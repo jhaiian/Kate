@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,10 +33,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jhaiian.kate.R
 import com.jhaiian.kate.ui.components.DialogButtonRole
+import com.jhaiian.kate.ui.components.KateSlider
 import com.jhaiian.kate.ui.components.KateWindowDialog
 import com.jhaiian.kate.ui.components.KateDialogActions
 import com.jhaiian.kate.ui.components.KateIcon
@@ -65,6 +66,7 @@ import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.MatchAppSystemBars
 import com.jhaiian.kate.ui.components.kateChoice
 import com.jhaiian.kate.ui.components.kateChoiceText
+import com.jhaiian.kate.ui.components.rememberKateSheetState
 import com.jhaiian.kate.ui.components.rememberSheetFlingConnection
 import com.jhaiian.kate.ui.theme.AccentOptions
 import com.jhaiian.kate.ui.theme.ContrastOptions
@@ -286,10 +288,13 @@ internal fun TextOptionSheet(
     options: List<Pair<String, String>>,
     current: String,
     onSelect: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    addLabel: String? = null,
+    onAdd: (() -> Unit)? = null,
+    onLongClick: ((String) -> Unit)? = null
 ) {
     val colors = LocalClintColors.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberKateSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = colors.cardBackground) {
         MatchAppSystemBars()
         Text(
@@ -312,7 +317,10 @@ internal fun TextOptionSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .kateChoice(selected)
-                        .clickable { onSelect(key) }
+                        .combinedClickable(
+                            onClick = { onSelect(key) },
+                            onLongClick = if (onLongClick != null) ({ onLongClick(key) }) else null
+                        )
                         .padding(14.dp)
                 ) {
                     Text(
@@ -327,6 +335,27 @@ internal fun TextOptionSheet(
                     if (selected) {
                         KateIcon(imageVector = Icons.Filled.Check, contentDescription = null, tint = colors.primary)
                     }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            if (addLabel != null && onAdd != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .kateChoice(false)
+                        .clickable(onClick = onAdd)
+                        .padding(14.dp)
+                ) {
+                    KateIcon(imageVector = Icons.Outlined.Add, contentDescription = null, tint = colors.primary)
+                    Text(
+                        text = addLabel,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.primary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = 12.dp).weight(1f)
+                    )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
             }
@@ -491,7 +520,7 @@ private fun GradientSlider(
                     .clip(RoundedCornerShape(6.dp))
                     .background(brush)
             )
-            Slider(
+            KateSlider(
                 value = value,
                 onValueChange = onValueChange,
                 valueRange = range,

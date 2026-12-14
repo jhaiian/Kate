@@ -20,6 +20,7 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import com.jhaiian.kate.R
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.AudioSettings
 import com.jhaiian.kate.data.LibraryStore
 import com.jhaiian.kate.data.LibraryTrackCache
@@ -576,7 +577,7 @@ object PlayerController {
                     c.seekTo(index, position)
                 }.onFailure { reloadingId = null }
             } else {
-                runCatching { c.replaceMediaItem(index, fresh.toMediaItem(appContext)) }
+                attempt { c.replaceMediaItem(index, fresh.toMediaItem(appContext)) }
             }
         }
     }

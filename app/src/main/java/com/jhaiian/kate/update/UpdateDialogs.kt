@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jhaiian.kate.R
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.ui.components.DialogButtonRole
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.KateDialogActions
@@ -102,7 +103,7 @@ fun UpdateFlowHost() {
                                 role = DialogButtonRole.MAIN,
                                 onClick = {
                                     UpdateChecker.dismiss()
-                                    runCatching { uriHandler.openUri(UpdateChecker.RELEASES_URL) }
+                                    attempt { uriHandler.openUri(UpdateChecker.RELEASES_URL) }
                                 }
                             )
                         }

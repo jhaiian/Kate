@@ -9,10 +9,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.nio.charset.Charset
-import java.nio.charset.CodingErrorAction
 
 data class LyricWord(val startMs: Long, val endMs: Long, val charStart: Int, val charEnd: Int)
 
@@ -20,7 +16,8 @@ data class LyricLine(
     val timeMs: Long,
     val text: String,
     val words: List<LyricWord> = emptyList(),
-    val voice: Int = VOICE_MAIN
+    val voice: Int = VOICE_MAIN,
+    val translation: String? = null
 ) {
     val hasWordTiming: Boolean get() = words.isNotEmpty()
 
@@ -34,6 +31,13 @@ data class LyricLine(
 data class Lyrics(val lines: List<LyricLine>, val synced: Boolean, val source: String? = null) {
     val hasWordTiming: Boolean = lines.any { it.hasWordTiming }
     val duet: Boolean = lines.any { it.voice == LyricLine.VOICE_SECOND }
+
+    val expandedLines: List<LyricLine> by lazy(LazyThreadSafetyMode.NONE) {
+        lines.flatMap { line ->
+            val extra = line.translation?.lines().orEmpty().map { LyricLine(line.timeMs, it, voice = line.voice) }
+            listOf(line.copy(translation = null)) + extra
+        }
+    }
 
     fun nextLineStartMs(index: Int): Long? = lines.getOrNull(index + 1)?.timeMs
 
@@ -60,13 +64,18 @@ object LrcParser {
     private const val WORD_MS_PER_CHAR = 120L
     private const val WORD_MIN_MS = 400L
     private const val WORD_MAX_MS = 2_500L
-    private val TimeTag = Regex("""\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?]""")
-    private val InlineTag = Regex("""<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>|\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?]""")
+    private const val Stamp = """(?:(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})|(\d{1,3}):(\d{1,2})(?:[.:,](\d{1,3}))?)"""
+    private const val LooseStamp = """(?:\d{1,2}:)?\d{1,3}:\d{1,2}(?:[.:,]\d{1,3})?"""
+    private const val InlineBracketOffset = 8
+    private val TimeTag = Regex("""\[$Stamp]""")
+    private val InlineTag = Regex("""<$Stamp>|\[$Stamp]""")
+    private val LeadingWordTag = Regex("""^<$Stamp>""")
     private val OffsetTag = Regex("""^\[offset:\s*([+-]?\d+)\s*]$""", RegexOption.IGNORE_CASE)
     private val SourceTag = Regex("""^\[source\s*:\s*(.*?)\s*]$""", RegexOption.IGNORE_CASE)
     private val MetadataTag = Regex("""^\[[A-Za-z#][A-Za-z0-9#_ ]*:.*]$""")
-    private val WordTag = Regex("""<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>""")
-    private val VoiceTag = Regex("""^(\s*(?:<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>)?)\s*(?:([vV]\d{1,2}|[bB][gG])|([MFD]))\s*:\s*""")
+    private val SectionTag = Regex("""^\[[^\]]*]$""")
+    private val WordTag = Regex("""<$LooseStamp>""")
+    private val VoiceTag = Regex("""^(\s*(?:<$LooseStamp>)?)\s*(?:([vV]\d{1,2}|[bB][gG])|([MFD]))\s*:\s*""")
 
     private class Content(val text: String, val words: List<LyricWord>)
 
@@ -93,6 +102,7 @@ object LrcParser {
         var source: String? = null
         val synced = ArrayList<LyricLine>()
         val plain = ArrayList<String>()
+        var groupStart = -1
         for (raw in text.lines()) {
             val line = raw.trim().trimStart('\uFEFF')
             val offsetMatch = OffsetTag.matchEntire(line)
@@ -110,13 +120,17 @@ object LrcParser {
             while (true) {
                 val match = TimeTag.find(line, position) ?: break
                 if (match.range.first != position) break
-                times.add(toMillis(match.groupValues[1], match.groupValues[2], match.groupValues[3]))
+                times.add(stampMillis(match.groupValues, 1))
                 position = match.range.last + 1
+            }
+            if (times.isEmpty()) {
+                LeadingWordTag.find(line)?.let { times.add(stampMillis(it.groupValues, 1)) }
             }
             if (times.isNotEmpty()) {
                 val base = times.first()
                 val voiced = splitVoice(line.substring(position))
                 val content = parseContent(voiced.content, base)
+                groupStart = synced.size
                 times.forEach { time ->
                     val shift = time - base
                     val words = if (shift == 0L) {
@@ -132,11 +146,17 @@ object LrcParser {
                     synced.add(LyricLine(time, content.text, words, voiced.voice))
                 }
             } else if (!MetadataTag.matches(line)) {
-                plain.add(WordTag.replace(splitVoice(line).content, "").trim())
+                val untimed = WordTag.replace(splitVoice(line).content, "").trim()
+                plain.add(untimed)
+                if (groupStart >= 0 && untimed.isNotEmpty() && !SectionTag.matches(untimed)) {
+                    for (index in groupStart until synced.size) {
+                        if (synced[index].text.isNotEmpty()) synced[index] = synced[index].withTranslation(untimed)
+                    }
+                }
             }
         }
         if (synced.isNotEmpty()) {
-            val sorted = synced.map { it.shiftedBy(-offsetMs) }.sortedBy { it.timeMs }
+            val sorted = mergeSimultaneous(synced.map { it.shiftedBy(-offsetMs) }.sortedBy { it.timeMs })
             val finished = sorted.mapIndexed { index, line ->
                 if (line.words.isEmpty()) line else line.copy(words = finishWords(line.words, sorted.getOrNull(index + 1)?.timeMs))
             }
@@ -162,12 +182,7 @@ object LrcParser {
         }
         append(lineTimeMs, raw.substring(0, matches.first().range.first))
         matches.forEachIndexed { index, match ->
-            val values = match.groupValues
-            val time = if (values[1].isNotEmpty()) {
-                toMillis(values[1], values[2], values[3])
-            } else {
-                toMillis(values[4], values[5], values[6])
-            }
+            val time = stampMillis(match.groupValues, if (match.value.startsWith('<')) 1 else InlineBracketOffset)
             val previous = words.lastOrNull()
             if (previous != null && previous.endMs == UNKNOWN_END) {
                 words[words.size - 1] = previous.copy(endMs = time)
@@ -211,11 +226,42 @@ object LrcParser {
         )
     }
 
-    private fun toMillis(minutesText: String, secondsText: String, fraction: String): Long {
+    private fun LyricLine.withTranslation(extra: String): LyricLine =
+        copy(translation = translation?.let { "$it\n$extra" } ?: extra)
+
+    private fun mergeSimultaneous(lines: List<LyricLine>): List<LyricLine> {
+        val result = ArrayList<LyricLine>(lines.size)
+        for (line in lines) {
+            val previous = result.lastOrNull()
+            if (previous != null && isTranslationOf(previous, line)) {
+                result[result.lastIndex] = previous.withTranslation(line.text)
+            } else {
+                result.add(line)
+            }
+        }
+        return result
+    }
+
+    private fun isTranslationOf(original: LyricLine, candidate: LyricLine): Boolean =
+        original.timeMs == candidate.timeMs &&
+            original.voice == candidate.voice &&
+            original.text.isNotEmpty() &&
+            candidate.text.isNotEmpty() &&
+            !candidate.hasWordTiming
+
+    private fun stampMillis(groups: List<String>, start: Int): Long =
+        if (groups[start].isNotEmpty()) {
+            toMillis(groups[start], groups[start + 1], groups[start + 2], groups[start + 3])
+        } else {
+            toMillis("", groups[start + 4], groups[start + 5], groups[start + 6])
+        }
+
+    private fun toMillis(hoursText: String, minutesText: String, secondsText: String, fraction: String): Long {
+        val hours = hoursText.toLongOrNull() ?: 0L
         val minutes = minutesText.toLongOrNull() ?: 0L
         val seconds = secondsText.toLongOrNull() ?: 0L
         val millis = if (fraction.isEmpty()) 0L else fraction.padEnd(3, '0').take(3).toLong()
-        return minutes * 60_000L + seconds * 1_000L + millis
+        return hours * 3_600_000L + minutes * 60_000L + seconds * 1_000L + millis
     }
 }
 
@@ -268,29 +314,9 @@ object LyricsRepository {
                     buffer.copyOf(total)
                 }
             }.getOrNull() ?: continue
-            return decode(bytes)
+            return LyricsEncoding.decode(bytes)
         }
         return null
     }
 
-    private fun decode(bytes: ByteArray): String {
-        if (bytes.size >= 3 && bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() && bytes[2] == 0xBF.toByte()) {
-            return String(bytes, 3, bytes.size - 3, Charsets.UTF_8)
-        }
-        if (bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte()) {
-            return String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
-        }
-        if (bytes.size >= 2 && bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()) {
-            return String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
-        }
-        return try {
-            Charsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes))
-                .toString()
-        } catch (e: CharacterCodingException) {
-            String(bytes, Charset.forName("windows-1252"))
-        }
-    }
 }

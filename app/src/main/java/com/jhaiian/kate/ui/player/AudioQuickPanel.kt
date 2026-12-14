@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Usb
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,6 +52,7 @@ import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.KateDialogActions
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateIconButton
+import com.jhaiian.kate.ui.components.KateSlider
 import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.components.buttonTint
@@ -264,7 +264,7 @@ internal fun AudioQuickDialog(visible: Boolean, onDismiss: () -> Unit, onOpenEqu
                             color = colors.primary
                         )
                     }
-                    Slider(
+                    KateSlider(
                         value = speed,
                         onValueChange = { raw ->
                             val snapped = (min + ((raw - min) / step).roundToInt() * step).coerceIn(min, max)

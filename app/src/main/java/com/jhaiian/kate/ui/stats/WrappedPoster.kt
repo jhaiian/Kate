@@ -108,15 +108,6 @@ private fun TextStyle.poster(
     spacing: TextUnit = 0.sp
 ): TextStyle = copy(fontSize = size, lineHeight = line, fontWeight = weight, color = color, letterSpacing = spacing)
 
-private fun brandBackground(variant: String): Int = when (variant) {
-    "midnight" -> R.drawable.ic_launcher_background_midnight
-    "sunset" -> R.drawable.ic_launcher_background_sunset
-    "ocean" -> R.drawable.ic_launcher_background_ocean
-    "mint" -> R.drawable.ic_launcher_background_mint
-    "light" -> R.drawable.ic_launcher_background_light
-    else -> R.drawable.ic_launcher_background
-}
-
 @Composable
 internal fun WrappedPosterFrame(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(
@@ -154,7 +145,7 @@ internal fun WrappedPoster(
     val colors = LocalClintColors.current
     val context = LocalContext.current
     val palette = remember(colors) { posterPalette(colors) }
-    val brandRes = remember(context) { brandBackground(AppIcons.current(context)) }
+    val iconVariant = remember(context) { AppIcons.current(context) }
     val base = MaterialTheme.typography.bodyMedium
     Box(
         modifier = Modifier
@@ -170,7 +161,7 @@ internal fun WrappedPoster(
                 .fillMaxSize()
                 .padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 18.dp)
         ) {
-            PosterHeader(stats = stats, branding = branding, brandRes = brandRes, palette = palette, base = base)
+            PosterHeader(stats = stats, branding = branding, iconVariant = iconVariant, palette = palette, base = base)
             if (stats.topArtists.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(14.dp))
                 PosterArtists(artists = stats.topArtists.take(PosterListSize), trackMap = trackMap, palette = palette, base = base)
@@ -184,7 +175,7 @@ internal fun WrappedPoster(
             PosterNumbers(stats = stats, palette = palette, base = base)
             if (branding) {
                 Spacer(modifier = Modifier.height(12.dp))
-                PosterFooter(brandRes = brandRes, palette = palette, base = base)
+                PosterFooter(iconVariant = iconVariant, palette = palette, base = base)
             }
         }
     }
@@ -219,15 +210,15 @@ private fun DrawScope.drawPosterBackground(palette: PosterPalette) {
 }
 
 @Composable
-private fun KateBrandIcon(brandRes: Int, size: Dp) {
+private fun KateBrandIcon(iconVariant: String, size: Dp) {
     Box(modifier = Modifier.size(size).clip(SquircleShape)) {
-        Image(painterResource(brandRes), null, Modifier.fillMaxSize().scale(1.5f))
-        Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.fillMaxSize().scale(1.5f))
+        Image(painterResource(AppIcons.backgroundRes(iconVariant)), null, Modifier.fillMaxSize().scale(1.5f))
+        Image(painterResource(AppIcons.foregroundRes(iconVariant)), null, Modifier.fillMaxSize().scale(1.5f))
     }
 }
 
 @Composable
-private fun PosterHeader(stats: ListeningStats, branding: Boolean, brandRes: Int, palette: PosterPalette, base: TextStyle) {
+private fun PosterHeader(stats: ListeningStats, branding: Boolean, iconVariant: String, palette: PosterPalette, base: TextStyle) {
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.weight(1f)) {
@@ -248,7 +239,7 @@ private fun PosterHeader(stats: ListeningStats, branding: Boolean, brandRes: Int
         }
         if (branding) {
             Spacer(modifier = Modifier.width(12.dp))
-            KateBrandIcon(brandRes = brandRes, size = 40.dp)
+            KateBrandIcon(iconVariant = iconVariant, size = 40.dp)
         }
     }
 }
@@ -480,13 +471,13 @@ private fun RowScope.InfoTile(label: String, value: String, palette: PosterPalet
 }
 
 @Composable
-private fun PosterFooter(brandRes: Int, palette: PosterPalette, base: TextStyle) {
+private fun PosterFooter(iconVariant: String, palette: PosterPalette, base: TextStyle) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
         modifier = Modifier.fillMaxWidth()
     ) {
-        KateBrandIcon(brandRes = brandRes, size = 20.dp)
+        KateBrandIcon(iconVariant = iconVariant, size = 20.dp)
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = stringResource(R.string.wrapped_poster_made_with),

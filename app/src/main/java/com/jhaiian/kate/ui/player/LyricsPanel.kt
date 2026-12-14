@@ -177,6 +177,8 @@ private val LyricsMaxWidth = 760.dp
 private val WideLayoutMinWidth = 720.dp
 private val SwipeDismissDistance = 96.dp
 private const val BackgroundVocalScale = 0.78f
+private const val TranslationScale = 0.72f
+private const val TranslationAlpha = 0.8f
 
 private sealed interface LyricsState {
     data object Loading : LyricsState
@@ -1059,30 +1061,46 @@ private fun SyncedLine(
             }
             .blur(blurRadius, BlurredEdgeTreatment.Unbounded)
     ) {
-        if (line.text.isBlank()) {
-            InstrumentalDots(active = active, color = color, centered = centered, textStyle = textStyle)
-        } else if (words.isNotEmpty()) {
-            KaraokeText(
-                text = line.text,
-                words = words,
-                active = active,
-                textStyle = textStyle,
-                baseColor = color,
-                fillColor = activeColor,
-                textAlign = align,
-                fillAlpha = { emphasis },
-                wordStyle = if (line.hasWordTiming) look.lyricsWordStyle else LyricsPreferences.WORD_STYLE_SWEEP,
-                modifier = Modifier.fillMaxWidth()
-            )
-        } else {
-            Text(
-                text = line.text,
-                style = textStyle,
-                fontWeight = FontWeight.Bold,
-                color = color,
-                textAlign = align,
-                modifier = Modifier.fillMaxWidth()
-            )
+        Column(modifier = Modifier.fillMaxWidth()) {
+            if (line.text.isBlank()) {
+                InstrumentalDots(active = active, color = color, centered = centered, textStyle = textStyle)
+            } else if (words.isNotEmpty()) {
+                KaraokeText(
+                    text = line.text,
+                    words = words,
+                    active = active,
+                    textStyle = textStyle,
+                    baseColor = color,
+                    fillColor = activeColor,
+                    textAlign = align,
+                    fillAlpha = { emphasis },
+                    wordStyle = if (line.hasWordTiming) look.lyricsWordStyle else LyricsPreferences.WORD_STYLE_SWEEP,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                Text(
+                    text = line.text,
+                    style = textStyle,
+                    fontWeight = FontWeight.Bold,
+                    color = color,
+                    textAlign = align,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            line.translation?.let { translation ->
+                Text(
+                    text = translation,
+                    style = textStyle.copy(
+                        fontSize = textStyle.fontSize * TranslationScale,
+                        lineHeight = textStyle.lineHeight * TranslationScale
+                    ),
+                    color = color.copy(alpha = color.alpha * TranslationAlpha),
+                    textAlign = align,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                )
+            }
         }
     }
 }
@@ -1447,6 +1465,10 @@ internal fun CurrentLyricLine(
     var activeIndex by remember(lyrics) {
         mutableIntStateOf(lyrics?.activeIndex(LyricsOffsetStore.currentPositionMs()) ?: -1)
     }
+    val followVoices = settings.playerLyricLineVoices
+    val aligns = remember(lyrics, followVoices) {
+        if (lyrics != null && followVoices) lineAligns(lyrics, centered = false) else emptyList()
+    }
     LaunchedEffect(lyrics, active) {
         if (lyrics == null || !active || !lyrics.synced) return@LaunchedEffect
         while (true) {
@@ -1479,6 +1501,7 @@ internal fun CurrentLyricLine(
             label = "current_lyric_line"
         ) { index ->
             val line = lyrics?.lines?.getOrNull(index)
+            val align = aligns.getOrNull(index) ?: TextAlign.Start
             val words = when {
                 lyrics == null || line == null || line.text.isBlank() -> emptyList()
                 line.hasWordTiming -> if (settings.lyricsWordByWord) normalizeWords(line.words) else emptyList()
@@ -1493,7 +1516,7 @@ internal fun CurrentLyricLine(
                     textStyle = MaterialTheme.typography.titleMedium,
                     baseColor = colors.primary.copy(alpha = 0.45f),
                     fillColor = colors.primary,
-                    textAlign = TextAlign.Start,
+                    textAlign = align,
                     fillAlpha = { 1f },
                     wordStyle = if (line.hasWordTiming) settings.lyricsWordStyle else LyricsPreferences.WORD_STYLE_SWEEP,
                     maxLines = 2,
@@ -1505,7 +1528,7 @@ internal fun CurrentLyricLine(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (line != null) colors.primary else colors.primary.copy(alpha = 0.5f),
-                    textAlign = TextAlign.Start,
+                    textAlign = align,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()

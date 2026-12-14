@@ -202,7 +202,8 @@ private fun OnlineTagsSection(enabled: Boolean, onEnableRequest: () -> Unit, onD
                 listOf(
                     Triple(TagSource.MUSICBRAINZ, R.string.tag_source_musicbrainz, R.string.tag_source_musicbrainz_summary),
                     Triple(TagSource.DEEZER, R.string.tag_source_deezer, R.string.tag_source_deezer_summary),
-                    Triple(TagSource.ITUNES, R.string.tag_source_itunes, R.string.tag_source_itunes_summary)
+                    Triple(TagSource.ITUNES, R.string.tag_source_itunes, R.string.tag_source_itunes_summary),
+                    Triple(TagSource.AUDIODB, R.string.tag_source_audiodb, R.string.tag_source_audiodb_summary)
                 ).forEach { (source, title, summary) ->
                     var on by remember(source) { mutableStateOf(TagLookup.isSourceEnabled(context, source)) }
                     RowDivider(colors.divider)

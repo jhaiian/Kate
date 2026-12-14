@@ -5,6 +5,7 @@ import android.widget.Toast
 import com.jhaiian.kate.ui.theme.PlayerStylePreferences
 import androidx.compose.ui.platform.LocalConfiguration
 import android.content.res.Configuration
+import com.jhaiian.kate.ui.tags.AutoTagHost
 import com.jhaiian.kate.ui.tags.TagEditorHost
 import com.jhaiian.kate.ui.player.LrcLibSearchHost
 import com.jhaiian.kate.ui.player.LyricsMakerHost
@@ -41,9 +42,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.LibraryMusic
@@ -85,6 +91,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -109,6 +116,7 @@ import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.components.LocalNavAnimatedScope
 import com.jhaiian.kate.ui.components.LocalSharedTransitionScope
 import com.jhaiian.kate.ui.components.PanePlaceholder
+import com.jhaiian.kate.ui.components.StatusBarScrim
 import com.jhaiian.kate.ui.components.TwoPaneLayout
 import com.jhaiian.kate.ui.components.rememberKateHaptics
 import com.jhaiian.kate.ui.components.rememberVerticalFold
@@ -422,6 +430,10 @@ fun KateApp(
         }
     }
 
+    val layoutDirection = LocalLayoutDirection.current
+    val sideInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val sideInsetLeftPx = sideInsets.getLeft(density, layoutDirection)
+    val sideInsetRightPx = sideInsets.getRight(density, layoutDirection)
     val systemBottomInsetPx = WindowInsets.navigationBars.getBottom(density)
     val navBarHeight = if (useRail) 0.dp else with(density) { navBarHeightPx.toDp() }
     val systemBottomInset = with(density) { systemBottomInsetPx.toDp() }
@@ -936,10 +948,21 @@ fun KateApp(
                             )
                         }
                     }
-                    content(Modifier.weight(1f).fillMaxHeight())
+                    content(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .windowInsetsPadding(sideInsets.only(WindowInsetsSides.End))
+                            .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
+                    )
                 }
             } else {
-                content(Modifier.fillMaxSize())
+                content(
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(sideInsets.only(WindowInsetsSides.Horizontal))
+                        .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
+                )
                 NavigationBar(
                     containerColor = kateNavBarColor(),
                     windowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
@@ -973,6 +996,7 @@ fun KateApp(
                     }
                 }
             }
+            StatusBarScrim(modifier = Modifier.align(Alignment.TopCenter))
             currentTrack?.let { track ->
                 val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
                 val playerLook = if (landscape && lookAndFeel.playerLayoutLandscape != PlayerStylePreferences.LAYOUT_SAME) {
@@ -986,7 +1010,8 @@ fun KateApp(
                         state = playerSheet,
                         track = track,
                         windowWidthSizeClass = windowWidthSizeClass,
-                        collapsedStartPx = { if (useRail) railWidthPx.toFloat() else 0f },
+                        collapsedStartPx = { if (useRail) railWidthPx.toFloat() else sideInsetLeftPx.toFloat() },
+                        collapsedEndPx = { sideInsetRightPx.toFloat() },
                         onOpenAlbum = { key ->
                             playerSheet.collapse()
                             openAlbum(key)
@@ -1012,6 +1037,7 @@ fun KateApp(
             LyricsMakerHost()
             LrcLibSearchHost()
             TagEditorHost()
+            AutoTagHost()
             UpdateFlowHost()
             DocumentViewerHost()
             AchievementToastHost(onOpen = {

@@ -1,6 +1,7 @@
 package com.jhaiian.kate.data
 
 import android.content.Context
+import com.jhaiian.kate.attempt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,7 +34,7 @@ object PlaybackStateStore {
         val appContext = context.applicationContext
         val content = trackIds.joinToString(SEPARATOR)
         scope.launch {
-            runCatching {
+            attempt {
                 val target = File(appContext.filesDir, QUEUE_FILE)
                 val temp = File(appContext.filesDir, "$QUEUE_FILE.tmp")
                 temp.writeText(content)

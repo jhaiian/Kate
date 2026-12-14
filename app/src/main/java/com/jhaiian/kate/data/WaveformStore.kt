@@ -7,6 +7,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.os.Build
 import android.util.LruCache
+import com.jhaiian.kate.attempt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.ensureActive
@@ -78,7 +79,7 @@ object WaveformStore {
     }.getOrNull()
 
     private fun write(file: File, values: FloatArray) {
-        runCatching {
+        attempt {
             file.parentFile?.mkdirs()
             DataOutputStream(file.outputStream().buffered()).use { output ->
                 output.writeInt(FILE_VERSION)
@@ -123,12 +124,12 @@ object WaveformStore {
             } catch (error: Exception) {
                 return null
             } finally {
-                runCatching { codec.stop() }
-                runCatching { codec.release() }
+                attempt { codec.stop() }
+                attempt { codec.release() }
             }
             return normalize(sums, counts)
         } finally {
-            runCatching { extractor.release() }
+            attempt { extractor.release() }
         }
     }
 

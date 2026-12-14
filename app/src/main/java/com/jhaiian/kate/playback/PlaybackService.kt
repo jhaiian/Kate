@@ -12,7 +12,9 @@ import com.jhaiian.kate.data.FavoritesStore
 import androidx.media3.common.Player
 import androidx.media3.common.MediaItem
 import androidx.compose.runtime.snapshotFlow
+import android.app.PendingIntent
 import android.content.Intent
+import com.jhaiian.kate.MainActivity
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaLibraryService
 import com.jhaiian.kate.data.AudioSettings
@@ -66,11 +68,17 @@ class PlaybackService : MediaLibraryService() {
         focusKeeper = AudioFocusKeeper(this, crossfader)
         longTrackMemory = LongTrackMemory(this)
         eqAutoSwitcher = EqAutoSwitcher(this)
+        val sessionActivity = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
         mediaSession = MediaLibraryService.MediaLibrarySession.Builder(
             this,
             SessionPlayer(crossfader.player, crossfader),
             KateLibraryCallback(this)
-        ).build()
+        ).setSessionActivity(sessionActivity).build()
         crossfader.start()
         focusKeeper.attach(crossfader.player)
         longTrackMemory.attach(crossfader.player)

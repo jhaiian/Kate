@@ -68,14 +68,27 @@ object TagEditor {
 
     suspend fun save(context: Context, track: Track, changes: Map<TagField, String>, cover: CoverEdit): Boolean {
         val appContext = context.applicationContext
-        if (!write(appContext, track.uri, changes, cover)) return false
-        val updated = refreshed(appContext, track, cover)
+        val updated = saveQuietly(appContext, track, changes, cover) ?: return false
+        publish(appContext, listOf(updated))
         withContext(Dispatchers.Main) {
-            LibraryStore.applyEdits(appContext, listOf(updated))
-            PlayerController.refreshTracks(appContext, listOf(updated))
             changes[TagField.LYRICS]?.let { lyrics -> LyricsRepository.update(updated.id, lyrics.trim()) }
         }
         return true
+    }
+
+    suspend fun saveQuietly(context: Context, track: Track, changes: Map<TagField, String>, cover: CoverEdit): Track? {
+        val appContext = context.applicationContext
+        if (!write(appContext, track.uri, changes, cover)) return null
+        return refreshed(appContext, track, cover)
+    }
+
+    suspend fun publish(context: Context, updated: List<Track>) {
+        if (updated.isEmpty()) return
+        val appContext = context.applicationContext
+        withContext(Dispatchers.Main) {
+            LibraryStore.applyEdits(appContext, updated)
+            PlayerController.refreshTracks(appContext, updated)
+        }
     }
 
     private suspend fun write(context: Context, uri: Uri, changes: Map<TagField, String>, cover: CoverEdit): Boolean =

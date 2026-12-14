@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.KateHttp
 import okhttp3.Request
 import java.util.zip.ZipFile
@@ -271,7 +272,7 @@ object UpdateChecker {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         runCatching { context.startActivity(intent) }.onFailure {
-            runCatching {
+            attempt {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         }
@@ -299,7 +300,7 @@ object UpdateChecker {
         val info = context.applicationInfo
         val abis = mutableSetOf<String>()
         (listOf(info.sourceDir) + info.splitSourceDirs.orEmpty()).filterNotNull().forEach { path ->
-            runCatching {
+            attempt {
                 ZipFile(path).use { zip ->
                     zip.entries().toList()
                         .map { it.name }

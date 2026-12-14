@@ -8,6 +8,7 @@ import android.util.JsonReader
 import android.util.JsonToken
 import android.util.JsonWriter
 import androidx.preference.PreferenceManager
+import com.jhaiian.kate.attempt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -266,7 +267,7 @@ object BackupManager {
                 runCatching { applyPrefs(prefs, JSONObject(raw), excludedKeys[prefsName].orEmpty()) }.onSuccess { any = true }
             }
             texts[STYLES_FILE]?.let { raw ->
-                runCatching {
+                attempt {
                     JSONObject(raw)
                     writeAtomically(File(appContext.filesDir, STYLES_STORE_FILE), raw)
                     any = true
@@ -277,7 +278,7 @@ object BackupManager {
 
         if (BackupSection.PLAYLISTS in sections) {
             texts[PLAYLISTS_FILE]?.let { raw ->
-                runCatching {
+                attempt {
                     val incoming = JSONArray(raw)
                     val remapped = JSONArray()
                     for (index in 0 until incoming.length()) {
@@ -292,7 +293,7 @@ object BackupManager {
                 }
             }
             texts[SMART_FILE]?.let { raw ->
-                runCatching {
+                attempt {
                     val incoming = JSONArray(raw)
                     playlistCount += incoming.length()
                     writeAtomically(File(appContext.filesDir, SMART_STORE_FILE), mergeById(readArray(File(appContext.filesDir, SMART_STORE_FILE)), incoming).toString())
@@ -303,7 +304,7 @@ object BackupManager {
 
         if (BackupSection.FAVORITES in sections) {
             texts[FAVORITES_FILE]?.let { raw ->
-                runCatching {
+                attempt {
                     val array = JSONArray(raw)
                     val mapped = (0 until array.length()).mapNotNull { matcher.match(array.optString(it)) }
                     val prefs = namedPrefs(appContext, "favorites")
@@ -321,7 +322,7 @@ object BackupManager {
             }
             restoredPlays = ListeningHistory.importPlays(appContext, remapped)
             texts[ACHIEVEMENTS_FILE]?.let { raw ->
-                runCatching {
+                attempt {
                     val prefs = namedPrefs(appContext, "achievements")
                     val incoming = JSONObject(raw).optJSONObject("announced")?.optJSONArray("v")
                     val announced = HashSet(prefs.getStringSet("announced", null).orEmpty())
@@ -334,7 +335,7 @@ object BackupManager {
 
         if (BackupSection.ARTIST_IMAGES in sections) {
             texts[ARTIST_PREFS_FILE]?.let { raw ->
-                runCatching { applyPrefs(namedPrefs(appContext, "artist_images"), JSONObject(raw), emptySet()) }
+                attempt { applyPrefs(namedPrefs(appContext, "artist_images"), JSONObject(raw), emptySet()) }
                 restored.add(BackupSection.ARTIST_IMAGES)
             }
             if (artistFiles.isNotEmpty()) restored.add(BackupSection.ARTIST_IMAGES)
@@ -504,7 +505,7 @@ private class TrackMatcher(library: List<Track>, rawIndex: String?) {
             byMeta.getOrPut(metaKey(track.title, track.artist)) { ArrayList() }.add(track)
         }
         if (rawIndex != null) {
-            runCatching {
+            attempt {
                 val array = JSONArray(rawIndex)
                 for (position in 0 until array.length()) {
                     val item = array.optJSONObject(position) ?: continue

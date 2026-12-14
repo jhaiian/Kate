@@ -33,6 +33,7 @@ import com.jhaiian.kate.crash.CrashHandler
 import com.jhaiian.kate.data.ArtistImageStore
 import com.jhaiian.kate.data.ArtworkColors
 import com.jhaiian.kate.data.AudioSettings
+import com.jhaiian.kate.data.AutoTagStore
 import com.jhaiian.kate.data.EqualizerSettings
 import com.jhaiian.kate.data.AudioEffects
 import com.jhaiian.kate.data.FavoritesStore
@@ -61,6 +62,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_LIBRARY_CATEGORY = "com.jhaiian.kate.extra.LIBRARY_CATEGORY"
         const val EXTRA_OPEN_PLAYER = "com.jhaiian.kate.extra.OPEN_PLAYER"
+        const val EXTRA_OPEN_AUTO_TAG = "com.jhaiian.kate.extra.OPEN_AUTO_TAG"
     }
 
     private var hideStatusBarState = false
@@ -94,6 +96,7 @@ class MainActivity : ComponentActivity() {
         LibraryStore.ensureLoaded(this)
         FavoritesStore.ensureLoaded(this)
         PlaylistStore.ensureLoaded(this)
+        AutoTagStore.ensureLoaded(this)
         AudioSettings.ensureLoaded(this)
         EqualizerSettings.ensureLoaded(this)
         AudioEffects.ensureLoaded(this)
@@ -108,6 +111,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             openShortcutCategory(intent, switchTab = false)
             openPlayerFromIntent(intent)
+            openAutoTagFromIntent(intent)
             UpdateChecker.checkOnLaunch(this)
         }
         val launchStartRoute = if (savedInstanceState == null && intent?.hasExtra(EXTRA_LIBRARY_CATEGORY) != true) {
@@ -186,6 +190,11 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         openShortcutCategory(intent, switchTab = true)
         openPlayerFromIntent(intent)
+        openAutoTagFromIntent(intent)
+    }
+
+    private fun openAutoTagFromIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_AUTO_TAG, false) == true) AutoTagStore.showPanel()
     }
 
     private fun openPlayerFromIntent(intent: Intent?) {

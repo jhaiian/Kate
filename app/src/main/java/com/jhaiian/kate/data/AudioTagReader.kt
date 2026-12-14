@@ -5,6 +5,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import com.jhaiian.kate.attempt
 import com.kyant.taglib.AudioPropertiesReadStyle
 import com.kyant.taglib.Picture
 import com.kyant.taglib.PropertyMap
@@ -37,7 +38,7 @@ internal object AudioTagReader {
 
     private val tagLibAvailable: Boolean by lazy {
         runCatching {
-            TagLib.hashCode()
+            val _ = TagLib.hashCode()
             true
         }.getOrDefault(false)
     }
@@ -139,7 +140,7 @@ internal object AudioTagReader {
         } catch (e: Exception) {
             null
         } finally {
-            runCatching { retriever.release() }
+            attempt { retriever.release() }
         }
     }
 

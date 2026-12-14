@@ -1,6 +1,7 @@
 package com.jhaiian.kate.ui.settings
 
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.ui.components.kateChoiceTint
 import com.jhaiian.kate.ui.components.kateChoiceText
 import com.jhaiian.kate.ui.components.kateChoice
@@ -69,6 +70,7 @@ import androidx.compose.material.icons.outlined.FastForward
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.SlowMotionVideo
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.Gesture
@@ -116,7 +118,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -155,6 +156,7 @@ import com.jhaiian.kate.ui.components.KatePlayButton
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.components.MatchAppSystemBars
+import com.jhaiian.kate.ui.components.rememberKateSheetState
 import com.jhaiian.kate.ui.components.rememberSheetFlingConnection
 import com.jhaiian.kate.ui.theme.AccentOptions
 import com.jhaiian.kate.ui.theme.ArtShapeOptions
@@ -432,7 +434,7 @@ fun ThemeColorsScreen(
             textAlign = TextAlign.Start,
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { runCatching { uriHandler.openUri(ClintGeckoUrl) } }
+                .clickable { attempt { uriHandler.openUri(ClintGeckoUrl) } }
                 .padding(start = 24.dp, end = 24.dp)
         )
         Spacer(modifier = Modifier.height(20.dp))
@@ -782,6 +784,19 @@ fun PlayerLookScreen(
                 colors = colors,
                 onCheckedChange = { onSettingsChange(settings.copy(playerLyricLine = it)) }
             )
+            AnimatedVisibility(visible = settings.playerLyricLine) {
+                Column {
+                    RowDivider(colors.divider)
+                    SettingsSwitchRow(
+                        icon = Icons.Outlined.Groups,
+                        title = stringResource(R.string.player_lyric_line_voices_title),
+                        subtitle = stringResource(R.string.player_lyric_line_voices_subtitle),
+                        checked = settings.playerLyricLineVoices,
+                        colors = colors,
+                        onCheckedChange = { onSettingsChange(settings.copy(playerLyricLineVoices = it)) }
+                    )
+                }
+            }
         }
         Spacer(modifier = Modifier.height(20.dp))
         SectionHeader(stringResource(R.string.look_section_artwork), colors.primary)
@@ -2811,7 +2826,7 @@ internal fun ResetDefaultsDialog(
 @Composable
 private fun ThemeSheet(current: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
     val colors = LocalClintColors.current
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberKateSheetState()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = colors.cardBackground) {
         MatchAppSystemBars()
         Text(
@@ -2864,7 +2879,7 @@ private fun AccentSheet(
 ) {
     val colors = LocalClintColors.current
     val context = LocalContext.current
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberKateSheetState()
     val resolvedTheme = if (theme == "light" || theme == "dark") theme else if (colors.isLight) "light" else "dark"
     val swatchColors = remember(resolvedTheme, intensity, tuning) {
         AccentOptions.associate { it.key to resolveClintTheme(context, resolvedTheme, it.key, intensity, tuning = tuning).primary }
@@ -2934,7 +2949,7 @@ private fun IntensitySheet(
 ) {
     val colors = LocalClintColors.current
     val context = LocalContext.current
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberKateSheetState()
     val resolvedTheme = if (theme == "light" || theme == "dark") theme else if (colors.isLight) "light" else "dark"
     val artworkSeed = if (appArtworkColors) ArtworkColors.seed else null
     val previewAccent = if (artworkSeed != null) "artwork" else accent

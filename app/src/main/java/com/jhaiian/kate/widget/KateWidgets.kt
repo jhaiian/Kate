@@ -52,6 +52,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.jhaiian.kate.R
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.FavoritesStore
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -79,10 +80,10 @@ private fun prepare(context: Context) {
 
 object KateWidgets {
     suspend fun updateAll(context: Context) {
-        runCatching { NowPlayingWidget().updateAll(context) }
-        runCatching { AlbumArtWidget().updateAll(context) }
-        runCatching { UpNextWidget().updateAll(context) }
-        runCatching { QuickPlayWidget().updateAll(context) }
+        attempt { NowPlayingWidget().updateAll(context) }
+        attempt { AlbumArtWidget().updateAll(context) }
+        attempt { UpNextWidget().updateAll(context) }
+        attempt { QuickPlayWidget().updateAll(context) }
     }
 }
 

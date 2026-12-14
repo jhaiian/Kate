@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.jhaiian.kate.attempt
 import com.jhaiian.kate.data.AudioSettings
 import com.jhaiian.kate.data.AudioEffects
 
@@ -50,7 +51,7 @@ internal class VolumeWatcher(context: Context, private val crossfader: Crossfade
         if (!registered) return
         registered = false
         appContext.contentResolver.unregisterContentObserver(observer)
-        runCatching { appContext.unregisterReceiver(receiver) }
+        attempt { appContext.unregisterReceiver(receiver) }
         pausedByMute = false
     }
 

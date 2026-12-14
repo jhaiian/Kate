@@ -101,15 +101,16 @@ private sealed interface LookupState {
 }
 
 @Composable
-private fun sourceName(source: TagSource): String = stringResource(
+internal fun sourceName(source: TagSource): String = stringResource(
     when (source) {
         TagSource.MUSICBRAINZ -> R.string.tag_source_musicbrainz
         TagSource.DEEZER -> R.string.tag_source_deezer
         TagSource.ITUNES -> R.string.tag_source_itunes
+        TagSource.AUDIODB -> R.string.tag_source_audiodb
     }
 )
 
-private fun formatDuration(ms: Long): String {
+internal fun formatDuration(ms: Long): String {
     val total = (ms / 1_000L).coerceAtLeast(0L)
     return "%d:%02d".format(java.util.Locale.US, total / 60, total % 60)
 }
@@ -505,7 +506,7 @@ private fun fieldLabelText(field: TagField): String = stringResource(
 )
 
 @Composable
-private fun RemoteThumb(url: String?, size: Dp) {
+internal fun RemoteThumb(url: String?, size: Dp) {
     val colors = LocalClintColors.current
     val context = LocalContext.current
     val image by produceState(initialValue = url?.let { ThumbCache.get(it) }, url) {
@@ -570,7 +571,12 @@ private fun EmptyLookup(message: String, onRetry: () -> Unit) {
 }
 
 @Composable
-internal fun TagLookupConsentDialog(visible: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+internal fun TagLookupConsentDialog(
+    visible: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    message: String = stringResource(R.string.tag_lookup_consent_message)
+) {
     val colors = LocalClintColors.current
     KateDialog(visible = visible, onDismiss = onDismiss) {
         Column(
@@ -589,7 +595,7 @@ internal fun TagLookupConsentDialog(visible: Boolean, onConfirm: () -> Unit, onD
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp)
             )
             Text(
-                text = stringResource(R.string.tag_lookup_consent_message),
+                text = message,
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.secondaryText,
                 modifier = Modifier.padding(horizontal = 20.dp)
