@@ -613,6 +613,18 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.sharp.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.sharp.Layers
+import androidx.compose.material.icons.filled.Looks
+import androidx.compose.material.icons.outlined.Looks
+import androidx.compose.material.icons.rounded.Looks
+import androidx.compose.material.icons.sharp.Looks
+import androidx.compose.material.icons.filled.WebAsset
+import androidx.compose.material.icons.outlined.WebAsset
+import androidx.compose.material.icons.rounded.WebAsset
+import androidx.compose.material.icons.sharp.WebAsset
 import androidx.compose.ui.graphics.vector.ImageVector
 
 internal fun iconVariants(mirrored: Boolean, name: String): Array<ImageVector>? = if (mirrored) {
@@ -774,6 +786,9 @@ internal fun iconVariants(mirrored: Boolean, name: String): Array<ImageVector>? 
         "HeadsetOff" -> arrayOf(Icons.Filled.HeadsetOff, Icons.Outlined.HeadsetOff, Icons.Rounded.HeadsetOff, Icons.Sharp.HeadsetOff)
         "Hearing" -> arrayOf(Icons.Filled.Hearing, Icons.Outlined.Hearing, Icons.Rounded.Hearing, Icons.Sharp.Hearing)
         "NotificationsPaused" -> arrayOf(Icons.Filled.NotificationsPaused, Icons.Outlined.NotificationsPaused, Icons.Rounded.NotificationsPaused, Icons.Sharp.NotificationsPaused)
+        "Layers" -> arrayOf(Icons.Filled.Layers, Icons.Outlined.Layers, Icons.Rounded.Layers, Icons.Sharp.Layers)
+        "Looks" -> arrayOf(Icons.Filled.Looks, Icons.Outlined.Looks, Icons.Rounded.Looks, Icons.Sharp.Looks)
+        "WebAsset" -> arrayOf(Icons.Filled.WebAsset, Icons.Outlined.WebAsset, Icons.Rounded.WebAsset, Icons.Sharp.WebAsset)
         else -> null
     }
 }

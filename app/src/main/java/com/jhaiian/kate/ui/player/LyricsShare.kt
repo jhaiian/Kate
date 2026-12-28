@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.player
 
+import com.jhaiian.kate.ui.components.GlassSceneBox
 import com.jhaiian.kate.ui.components.kateChoiceTint
 import com.jhaiian.kate.ui.components.kateChoiceText
 import com.jhaiian.kate.ui.components.kateChoice
@@ -440,14 +441,12 @@ private fun LyricsShareContent(track: Track, lyrics: Lyrics, onDismiss: () -> Un
         haptics.tick()
     }
 
-    Box(
+    GlassSceneBox(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
             .pointerInput(Unit) { detectTapGestures { } }
-            .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp)

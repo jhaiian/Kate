@@ -1790,6 +1790,7 @@
         <item>lanjutkan, putar otomatis, autoplay</item>
         <item>vinyl, piringan, kaset, tata letak</item>
         <item>baterai, hemat, daya</item>
+        <item>kaca, cair, liquid glass, blur, buram, tembus pandang, transparan, refraksi, mengilap, bilah atas, header</item>
     </string-array>
     <string name="player_background_image">Gambar</string>
     <string name="title_weight_default">Default tata letak</string>
@@ -2142,4 +2143,55 @@
     <string name="setup_feature_sound_title">Suaranya mantap</string>
     <string name="setup_feature_lyrics_title">Ikut bernyanyi</string>
     <string name="setup_feature_style_title">Tampil ala kamu</string>
+    <string name="glass_title">Kaca cair</string>
+    <string name="glass_summary_off">Mati</string>
+    <string name="glass_reset_message">Level, hasil akhir, lokasi tampil, cahaya latar, dan hemat daya kembali ke setelan awal.</string>
+    <string name="glass_enable_title">Gunakan kaca cair</string>
+    <string name="glass_enable_summary">Ubah bilah, panel, dan kartu menjadi kaca tembus pandang yang memburamkan apa yang ada di belakangnya</string>
+    <string name="glass_section_level">Level</string>
+    <string name="glass_level_frosted">Buram</string>
+    <string name="glass_level_glossy">Mengilap</string>
+    <string name="glass_level_liquid">Cair</string>
+    <string name="glass_level_frosted_summary">Blur lembut dengan isian berwarna dan tepi tipis.</string>
+    <string name="glass_level_glossy_summary">Menambahkan tepi yang menangkap cahaya dan warna latar yang lebih kaya.</string>
+    <string name="glass_level_liquid_summary">Menambahkan refraksi lensa yang membengkokkan latar di dekat tepi kaca.</string>
+    <string name="glass_level_liquid_unsupported">Cair memerlukan Android 13 atau yang lebih baru.</string>
+    <string name="glass_section_finish">Hasil akhir</string>
+    <string name="glass_blur_title">Blur</string>
+    <string name="glass_tint_title">Warna kaca</string>
+    <string name="glass_highlight_title">Kilau tepi</string>
+    <string name="glass_shadow_title">Bayangan</string>
+    <string name="glass_refraction_title">Refraksi</string>
+    <string name="glass_depth_title">Kedalaman</string>
+    <string name="glass_depth_summary">Tekuk tepi lebih kuat daripada bagian tengah, seperti lensa tebal</string>
+    <string name="glass_fringe_title">Pinggiran pelangi</string>
+    <string name="glass_fringe_summary">Uraikan cahaya menjadi pelangi samar di bagian tepi</string>
+    <string name="glass_finish_hint">Warna kaca menentukan seberapa banyak warna tema yang mengisi kaca. Nilai yang lebih rendah membuat latar lebih terlihat.</string>
+    <string name="glass_blur_unsupported">Blur langsung memerlukan Android 12 atau yang lebih baru, jadi kaca di sini memakai warna buram.</string>
+    <string name="glass_section_surfaces">Tempat tampil</string>
+    <string name="glass_surface_navigation">Bilah tab</string>
+    <string name="glass_surface_navigation_summary">Bilah bawah, atau bilah samping di layar lebar</string>
+    <string name="glass_surface_top_bars">Bilah atas</string>
+    <string name="glass_surface_top_bars_summary">Judul halaman, dengan daftar yang bergulir di bawahnya</string>
+    <string name="glass_surface_mini_player">Mini Player</string>
+    <string name="glass_surface_mini_player_summary">Bilah di atas navigasi yang menampilkan lagu yang sedang diputar</string>
+    <string name="glass_surface_dialogs">Dialog dan menu</string>
+    <string name="glass_surface_dialogs_summary">Pop-up, panel bawah, menu, dan bilah pilihan</string>
+    <string name="glass_surface_player_controls">Kontrol pemutar</string>
+    <string name="glass_surface_player_controls_summary">Bilah, tombol, dan label di pemutar penuh dan lirik</string>
+    <string name="glass_surface_artwork">Sampul album</string>
+    <string name="glass_surface_artwork_summary">Kilau kaca di atas sampul pada pemutar penuh dan lirik</string>
+    <string name="glass_surface_list_cards">Kartu pustaka</string>
+    <string name="glass_surface_list_cards_summary">Kartu bagian di Pustaka dan Statistik</string>
+    <string name="glass_surface_settings_cards">Kartu setelan</string>
+    <string name="glass_surface_settings_cards_summary">Kartu di halaman setelan seperti ini</string>
+    <string name="glass_section_background">Latar</string>
+    <string name="glass_ambient_title">Cahaya latar</string>
+    <string name="glass_ambient_summary">Warna lembut dari warna aksen dan sampul album di belakang semuanya, supaya kaca punya sesuatu untuk ditampilkan</string>
+    <string name="glass_ambient_strength_title">Kekuatan cahaya</string>
+    <string name="glass_ambient_image_hint">Gambar latar aplikasimu sedang tampil, jadi cahaya latar disembunyikan.</string>
+    <string name="glass_section_power">Daya</string>
+    <string name="glass_saver_title">Hemat daya</string>
+    <string name="glass_saver_summary">Pakai warna buram, bukan blur langsung, saat Penghemat Baterai aktif, animasi mati, atau di ponsel dengan memori kecil</string>
+    <string name="glass_saver_active">Sedang menghemat daya, jadi kaca memakai warna buram.</string>
 </resources>

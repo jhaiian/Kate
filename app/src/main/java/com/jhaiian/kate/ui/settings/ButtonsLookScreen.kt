@@ -1,5 +1,7 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.SwitchStyleOptions
 import com.jhaiian.kate.ui.theme.IconFamilyOptions
 import com.jhaiian.kate.ui.theme.ChipShapeOptions
@@ -525,8 +527,7 @@ private fun ButtonsPreviewCard() {
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(24.dp), colors.cardBackground)
             .padding(horizontal = 12.dp, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {

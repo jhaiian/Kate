@@ -1,5 +1,7 @@
 package com.jhaiian.kate.ui.settings
 
+import androidx.compose.ui.graphics.Color
+import com.jhaiian.kate.ui.components.GlassTopBarScaffold
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateDialogActions
 import com.jhaiian.kate.ui.components.DialogButtonRole
@@ -51,7 +53,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -65,7 +66,9 @@ import com.jhaiian.kate.crash.CrashUiState
 import com.jhaiian.kate.crash.MAX_CRASH_CLIP_CHARS
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.theme.ClintColors
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -121,38 +124,37 @@ fun CrashLogScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colors.background)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
-            ) {
-                KateIconButton(onClick = onBack) {
-                    KateIcon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = buttonTint(colors.onSurface))
+        GlassTopBarScaffold(
+            modifier = Modifier.fillMaxSize().background(colors.background),
+            topBar = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
+                ) {
+                    KateIconButton(onClick = onBack) {
+                        KateIcon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = buttonTint(colors.onSurface))
+                    }
+                    Text(
+                        text = stringResource(R.string.crash_log_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    KateTextButton(
+                        label = stringResource(R.string.crash_clear_all),
+                        role = DialogButtonRole.LINK,
+                        enabled = state.reports.isNotEmpty(),
+                        onClick = { state.clearAllConfirmOpen = true }
+                    )
                 }
-                Text(
-                    text = stringResource(R.string.crash_log_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                KateTextButton(
-                    label = stringResource(R.string.crash_clear_all),
-                    role = DialogButtonRole.LINK,
-                    enabled = state.reports.isNotEmpty(),
-                    onClick = { state.clearAllConfirmOpen = true }
-                )
             }
-
+        ) { top ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = bottomInset),
+                contentPadding = PaddingValues(top = top, bottom = bottomInset),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 item {
@@ -243,7 +245,13 @@ private fun CrashLogCard(
     onCopy: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Surface(color = colors.cardBackground, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        color = Color.Transparent,
+        shape = CrashCardShape,
+        modifier = Modifier
+            .fillMaxWidth()
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, CrashCardShape, colors.cardBackground)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -284,8 +292,7 @@ private fun CrashLogDialogSurface(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 480.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Row(
@@ -413,3 +420,5 @@ private fun CrashLogDetailDialog(
         )
     }
 }
+
+private val CrashCardShape = RoundedCornerShape(16.dp)

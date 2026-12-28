@@ -6,6 +6,7 @@ import com.jhaiian.kate.ui.components.kateChoiceText
 import com.jhaiian.kate.ui.components.kateChoice
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateRowArrow
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.components.kateTileTint
 import com.jhaiian.kate.ui.components.kateIconTile
 import com.jhaiian.kate.ui.components.buttonTint
@@ -100,6 +101,7 @@ import com.jhaiian.kate.ui.components.KateDialogActions
 import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.theme.ClintSwitch
 import com.jhaiian.kate.ui.components.LocalKateHaptics
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import java.util.Locale
 import kotlin.math.abs
@@ -405,8 +407,7 @@ private fun EqualizerRow(onClick: () -> Unit) {
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
             .clickable {
                 haptics.click()
                 onClick()
@@ -452,8 +453,7 @@ internal fun AudioCard(content: @Composable () -> Unit) {
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
     ) {
         content()
     }
@@ -1478,8 +1478,7 @@ private fun BluetoothDevicesDialog(visible: Boolean, onDismiss: () -> Unit) {
                 .padding(horizontal = 24.dp, vertical = 24.dp)
                 .widthIn(max = 480.dp)
                 .heightIn(max = screenHeight * 0.85f)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Text(

@@ -1824,6 +1824,7 @@
         <item>reanudar, continuar, autoplay, automático</item>
         <item>vinilo, casete, disco, diseño</item>
         <item>batería, ahorro, energía</item>
+        <item>cristal, vidrio, liquid glass, líquido, desenfoque, esmerilado, translúcido, transparente, refracción, barra superior, encabezado</item>
     </string-array>
     <string name="player_background_image">Imagen</string>
     <string name="title_weight_default">Predeterminado del diseño</string>
@@ -2182,4 +2183,55 @@
     <string name="setup_feature_sound_title">Suena increíble</string>
     <string name="setup_feature_lyrics_title">Para cantar</string>
     <string name="setup_feature_style_title">Hecha a tu medida</string>
+    <string name="glass_title">Liquid Glass</string>
+    <string name="glass_summary_off">Desactivado</string>
+    <string name="glass_reset_message">El nivel, el acabado, las zonas, el resplandor y el ahorro de energía vuelven a su configuración original.</string>
+    <string name="glass_enable_title">Usar Liquid Glass</string>
+    <string name="glass_enable_summary">Convierte barras, paneles y tarjetas en cristal translúcido que difumina lo que hay detrás</string>
+    <string name="glass_section_level">Nivel</string>
+    <string name="glass_level_frosted">Esmerilado</string>
+    <string name="glass_level_glossy">Brillante</string>
+    <string name="glass_level_liquid">Líquido</string>
+    <string name="glass_level_frosted_summary">Desenfoque suave con un relleno tintado y un borde fino.</string>
+    <string name="glass_level_glossy_summary">Añade un borde que atrapa la luz y colores más vivos de lo que hay detrás.</string>
+    <string name="glass_level_liquid_summary">Añade refracción de lente, que curva lo que hay detrás del cristal cerca de sus bordes.</string>
+    <string name="glass_level_liquid_unsupported">Líquido requiere Android 13 o posterior.</string>
+    <string name="glass_section_finish">Acabado</string>
+    <string name="glass_blur_title">Desenfoque</string>
+    <string name="glass_tint_title">Tinte</string>
+    <string name="glass_highlight_title">Brillo del borde</string>
+    <string name="glass_shadow_title">Sombra</string>
+    <string name="glass_refraction_title">Refracción</string>
+    <string name="glass_depth_title">Profundidad</string>
+    <string name="glass_depth_summary">Curva los bordes más que el centro, como una lente gruesa</string>
+    <string name="glass_fringe_title">Halo de color</string>
+    <string name="glass_fringe_summary">Descompone la luz en un arcoíris tenue en los bordes</string>
+    <string name="glass_finish_hint">El tinte define cuánto color del tema rellena el cristal. Con valores más bajos se ve más el fondo.</string>
+    <string name="glass_blur_unsupported">El desenfoque en vivo requiere Android 12 o posterior, así que aquí el cristal usa un tinte esmerilado.</string>
+    <string name="glass_section_surfaces">Dónde aparece</string>
+    <string name="glass_surface_navigation">Barra de pestañas</string>
+    <string name="glass_surface_navigation_summary">La barra inferior o la barra lateral en pantallas anchas</string>
+    <string name="glass_surface_top_bars">Barras superiores</string>
+    <string name="glass_surface_top_bars_summary">Encabezados de página con la lista desplazándose por debajo</string>
+    <string name="glass_surface_mini_player">Minirreproductor</string>
+    <string name="glass_surface_mini_player_summary">La barra sobre la navegación que muestra lo que está sonando</string>
+    <string name="glass_surface_dialogs">Diálogos y menús</string>
+    <string name="glass_surface_dialogs_summary">Ventanas emergentes, paneles, menús y la barra de selección</string>
+    <string name="glass_surface_player_controls">Controles del reproductor</string>
+    <string name="glass_surface_player_controls_summary">Barras, botones y etiquetas del reproductor completo y de la letra</string>
+    <string name="glass_surface_artwork">Portada del álbum</string>
+    <string name="glass_surface_artwork_summary">Un brillo de cristal sobre la portada en el reproductor completo y en la letra</string>
+    <string name="glass_surface_list_cards">Tarjetas de la biblioteca</string>
+    <string name="glass_surface_list_cards_summary">Tarjetas de sección en Biblioteca y Estadísticas</string>
+    <string name="glass_surface_settings_cards">Tarjetas de ajustes</string>
+    <string name="glass_surface_settings_cards_summary">Las tarjetas de las páginas de ajustes, como esta</string>
+    <string name="glass_section_background">Fondo</string>
+    <string name="glass_ambient_title">Resplandor ambiental</string>
+    <string name="glass_ambient_summary">Color suave de tu color de acento y de la portada detrás de todo, para que el cristal tenga algo que mostrar</string>
+    <string name="glass_ambient_strength_title">Intensidad del resplandor</string>
+    <string name="glass_ambient_image_hint">Se está mostrando tu imagen de fondo de la app, así que el resplandor queda oculto.</string>
+    <string name="glass_section_power">Energía</string>
+    <string name="glass_saver_title">Ahorrar energía</string>
+    <string name="glass_saver_summary">Usa un tinte esmerilado en lugar del desenfoque en vivo con el ahorro de batería, sin animaciones o en teléfonos con poca memoria</string>
+    <string name="glass_saver_active">Ahora se está ahorrando energía, así que el cristal usa un tinte esmerilado.</string>
 </resources>

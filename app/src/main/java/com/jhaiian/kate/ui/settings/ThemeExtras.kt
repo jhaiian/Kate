@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.ui.components.KateBottomSheet
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -30,7 +31,6 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SliderDefaults
@@ -66,10 +66,12 @@ import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.MatchAppSystemBars
 import com.jhaiian.kate.ui.components.kateChoice
 import com.jhaiian.kate.ui.components.kateChoiceText
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.components.rememberKateSheetState
 import com.jhaiian.kate.ui.components.rememberSheetFlingConnection
 import com.jhaiian.kate.ui.theme.AccentOptions
 import com.jhaiian.kate.ui.theme.ContrastOptions
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import com.jhaiian.kate.ui.theme.LookAndFeelSettings
 import com.jhaiian.kate.ui.theme.PaletteStyleOptions
@@ -295,7 +297,7 @@ internal fun TextOptionSheet(
 ) {
     val colors = LocalClintColors.current
     val sheetState = rememberKateSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = colors.cardBackground) {
+    KateBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         MatchAppSystemBars()
         Text(
             text = title,
@@ -394,8 +396,7 @@ internal fun ColorPickerDialog(
                 .imePadding()
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 480.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
                 .verticalScroll(rememberScrollState())
         ) {

@@ -1960,6 +1960,7 @@
         <item>استئناف, متابعة, تلقائي</item>
         <item>أسطوانة, كاسيت, التخطيط</item>
         <item>البطارية, توفير, الطاقة</item>
+        <item>زجاج, سائل, تمويه, ضبابي, مصنفر, شفاف, انكسار, لامع, الشريط العلوي, ترويسة</item>
     </string-array>
     <string name="player_background_image">صورة</string>
     <string name="title_weight_default">افتراضي التخطيط</string>
@@ -2337,4 +2338,55 @@
     <string name="setup_feature_sound_title">صوت رائع</string>
     <string name="setup_feature_lyrics_title">يغني معك</string>
     <string name="setup_feature_style_title">يشبهك</string>
+    <string name="glass_title">الزجاج السائل</string>
+    <string name="glass_summary_off">متوقف</string>
+    <string name="glass_reset_message">ستعود إعدادات المستوى واللمسة النهائية وأماكن الظهور والتوهج وتوفير الطاقة إلى وضعها الأصلي.</string>
+    <string name="glass_enable_title">استخدام الزجاج السائل</string>
+    <string name="glass_enable_summary">يحوّل الأشرطة واللوحات والبطاقات إلى زجاج شفاف يموّه ما خلفه</string>
+    <string name="glass_section_level">المستوى</string>
+    <string name="glass_level_frosted">مصنفر</string>
+    <string name="glass_level_glossy">لامع</string>
+    <string name="glass_level_liquid">سائل</string>
+    <string name="glass_level_frosted_summary">تمويه ناعم مع تعبئة ملوّنة وحافة رفيعة.</string>
+    <string name="glass_level_glossy_summary">يضيف حافة تلتقط الضوء وألوانًا أغنى مما خلف الزجاج.</string>
+    <string name="glass_level_liquid_summary">يضيف انكسارًا عدسيًا يثني ما خلف الزجاج قرب حوافه.</string>
+    <string name="glass_level_liquid_unsupported">يتطلب المستوى «سائل» إصدار Android 13 أو أحدث.</string>
+    <string name="glass_section_finish">اللمسة النهائية</string>
+    <string name="glass_blur_title">التمويه</string>
+    <string name="glass_tint_title">الصبغة</string>
+    <string name="glass_highlight_title">لمعان الحافة</string>
+    <string name="glass_shadow_title">الظل</string>
+    <string name="glass_refraction_title">الانكسار</string>
+    <string name="glass_depth_title">العمق</string>
+    <string name="glass_depth_summary">ثني الحواف أكثر من المنتصف، كعدسة سميكة</string>
+    <string name="glass_fringe_title">هالة لونية</string>
+    <string name="glass_fringe_summary">تحليل الضوء إلى قوس قزح خافت عند الحواف</string>
+    <string name="glass_finish_hint">تحدد الصبغة مقدار لون السمة الذي يملأ الزجاج. القيم الأقل تُظهر المزيد من الخلفية.</string>
+    <string name="glass_blur_unsupported">يتطلب التمويه المباشر إصدار Android 12 أو أحدث، لذا يستخدم الزجاج هنا صبغة مصنفرة.</string>
+    <string name="glass_section_surfaces">أماكن الظهور</string>
+    <string name="glass_surface_navigation">شريط علامات التبويب</string>
+    <string name="glass_surface_navigation_summary">الشريط السفلي، أو الشريط الجانبي على الشاشات العريضة</string>
+    <string name="glass_surface_top_bars">الأشرطة العلوية</string>
+    <string name="glass_surface_top_bars_summary">عناوين الصفحات، مع تمرير القائمة من تحتها</string>
+    <string name="glass_surface_mini_player">المشغّل المصغّر</string>
+    <string name="glass_surface_mini_player_summary">الشريط الذي يعرض ما يُشغَّل الآن فوق شريط التنقل</string>
+    <string name="glass_surface_dialogs">مربعات الحوار والقوائم</string>
+    <string name="glass_surface_dialogs_summary">النوافذ المنبثقة واللوحات السفلية والقوائم وشريط التحديد</string>
+    <string name="glass_surface_player_controls">عناصر التحكم في المشغّل</string>
+    <string name="glass_surface_player_controls_summary">الأشرطة والأزرار والشارات في المشغّل الكامل وشاشة الكلمات</string>
+    <string name="glass_surface_artwork">غلاف الألبوم</string>
+    <string name="glass_surface_artwork_summary">لمعة زجاجية فوق الغلاف في المشغّل الكامل وشاشة الكلمات</string>
+    <string name="glass_surface_list_cards">بطاقات المكتبة</string>
+    <string name="glass_surface_list_cards_summary">بطاقات الأقسام في المكتبة والإحصاءات</string>
+    <string name="glass_surface_settings_cards">بطاقات الإعدادات</string>
+    <string name="glass_surface_settings_cards_summary">البطاقات في صفحات الإعدادات مثل هذه الصفحة</string>
+    <string name="glass_section_background">الخلفية</string>
+    <string name="glass_ambient_title">التوهج المحيط</string>
+    <string name="glass_ambient_summary">لون هادئ من لون التمييز وغلاف الألبوم خلف كل شيء، ليجد الزجاج ما يُظهره</string>
+    <string name="glass_ambient_strength_title">شدة التوهج</string>
+    <string name="glass_ambient_image_hint">صورة خلفية التطبيق ظاهرة، لذا يبقى التوهج مخفيًا.</string>
+    <string name="glass_section_power">الطاقة</string>
+    <string name="glass_saver_title">توفير الطاقة</string>
+    <string name="glass_saver_summary">استخدام صبغة مصنفرة بدل التمويه المباشر في وضع توفير البطارية، أو عند إيقاف الحركة، أو على الهواتف ذات الذاكرة المنخفضة</string>
+    <string name="glass_saver_active">يجري توفير الطاقة الآن، لذا يستخدم الزجاج صبغة مصنفرة.</string>
 </resources>

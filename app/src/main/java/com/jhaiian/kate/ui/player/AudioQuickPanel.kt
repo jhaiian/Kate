@@ -1,5 +1,7 @@
 package com.jhaiian.kate.ui.player
 
+import com.jhaiian.kate.ui.components.glassPanel
+import com.jhaiian.kate.ui.components.rememberGlass
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -57,12 +59,14 @@ import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.components.buttonTint
 import com.jhaiian.kate.ui.components.kateIconTile
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.components.kateTileTint
 import com.jhaiian.kate.ui.settings.RowDivider
 import com.jhaiian.kate.ui.settings.SettingsSwitchRow
 import com.jhaiian.kate.ui.settings.equalizerStatus
 import com.jhaiian.kate.ui.settings.formatSpeed
 import com.jhaiian.kate.ui.settings.routeLabel
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -113,14 +117,21 @@ internal fun AudioStatusChip(onClick: () -> Unit, modifier: Modifier = Modifier)
     val colors = LocalClintColors.current
     val haptics = LocalKateHaptics.current
     val route = OutputRoute.current
+    val glass = rememberGlass(GlassPreferences.SURFACE_PLAYER_CONTROLS)
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
                 .padding(horizontal = 24.dp)
-                .clip(RoundedCornerShape(50))
-                .background(colors.secondaryText.copy(alpha = 0.12f))
+                .then(
+                    if (glass != null) {
+                        Modifier.glassPanel(glass, StatusChipShape, colors.cardBackground)
+                    } else {
+                        Modifier.background(colors.secondaryText.copy(alpha = 0.12f), StatusChipShape)
+                    }
+                )
+                .clip(StatusChipShape)
                 .clickable {
                     haptics.click()
                     onClick()
@@ -183,8 +194,7 @@ internal fun AudioQuickDialog(visible: Boolean, onDismiss: () -> Unit, onOpenEqu
                 .padding(horizontal = 24.dp, vertical = 24.dp)
                 .widthIn(max = 440.dp)
                 .heightIn(max = screenHeight * 0.85f)
-                .clip(RoundedCornerShape(28.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(28.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(28.dp))
         ) {
             Row(
@@ -349,3 +359,5 @@ internal fun AudioQuickDialog(visible: Boolean, onDismiss: () -> Unit, onOpenEqu
         }
     }
 }
+
+private val StatusChipShape = RoundedCornerShape(50)

@@ -4,6 +4,7 @@ import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.DialogButtonRole
 import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.KateDialogActions
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.components.kateTileTint
 import com.jhaiian.kate.ui.components.kateIconTile
 import com.jhaiian.kate.ui.components.buttonTint
@@ -94,6 +95,7 @@ import com.jhaiian.kate.data.Track
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.settings.RowDivider
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LibraryStylePreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import com.jhaiian.kate.ui.theme.LocalLookAndFeel
@@ -336,8 +338,7 @@ internal fun SmartPlaylistEditor(
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .heightIn(max = screenHeight * 0.88f)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Row(
@@ -768,8 +769,7 @@ private fun SmartOptionDialog(
                 .padding(horizontal = 32.dp, vertical = 24.dp)
                 .widthIn(max = 360.dp)
                 .heightIn(max = screenHeight * 0.8f)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(20.dp), colors.cardBackground)
                 .padding(vertical = 8.dp)
         ) {
             Text(

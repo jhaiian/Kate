@@ -44,6 +44,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jhaiian.kate.ui.components.LocalKateHaptics
+import com.jhaiian.kate.ui.components.glassFloating
+import com.jhaiian.kate.ui.components.rememberGlass
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import kotlinx.coroutines.delay
 import java.text.Normalizer
@@ -58,6 +61,8 @@ private const val PillHideDelayMillis = 700L
 private val RailWidth = 20.dp
 private val RailLetterSpacing = 22.dp
 private val BubbleSize = 72.dp
+private val RailShape = RoundedCornerShape(RailWidth / 2)
+private val PillShape = RoundedCornerShape(18.dp)
 private val BubbleGap = 56.dp
 
 internal fun sectionLetter(title: String): String {
@@ -96,6 +101,7 @@ internal fun BoxScope.AlphabetRail(
 ) {
     val colors = LocalClintColors.current
     val haptics = LocalKateHaptics.current
+    val glass = rememberGlass(GlassPreferences.SURFACE_DIALOGS)
     var activeIndex by remember(sections) { mutableStateOf<Int?>(null) }
     val jump by rememberUpdatedState(onJump)
     val activate: (Int) -> Unit = { index ->
@@ -118,8 +124,15 @@ internal fun BoxScope.AlphabetRail(
             .width(RailWidth)
             .heightIn(max = RailLetterSpacing * sections.size)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(RailWidth / 2))
-            .background(if (activeIndex != null) colors.primary.copy(alpha = 0.16f) else colors.background.copy(alpha = 0.72f))
+            .then(
+                if (glass != null) {
+                    Modifier.glassFloating(glass, RailShape, if (activeIndex != null) colors.primary.copy(alpha = 0.16f) else colors.background.copy(alpha = 0.72f))
+                } else {
+                    Modifier
+                        .clip(RailShape)
+                        .background(if (activeIndex != null) colors.primary.copy(alpha = 0.16f) else colors.background.copy(alpha = 0.72f))
+                }
+            )
             .pointerInput(sections) {
                 fun indexAt(y: Float): Int = (y / size.height * sections.size).toInt().coerceIn(0, sections.lastIndex)
                 awaitEachGesture {
@@ -183,6 +196,7 @@ internal fun BoxScope.AlphabetRail(
 @Composable
 internal fun BoxScope.SectionPill(letter: String?, scrolling: Boolean) {
     val colors = LocalClintColors.current
+    val glass = rememberGlass(GlassPreferences.SURFACE_DIALOGS)
     var visible by remember { mutableStateOf(false) }
     var lastLetter by remember { mutableStateOf("") }
     SideEffect { if (letter != null) lastLetter = letter }
@@ -205,9 +219,16 @@ internal fun BoxScope.SectionPill(letter: String?, scrolling: Boolean) {
     ) {
         Box(
             modifier = Modifier
-                .shadow(6.dp, RoundedCornerShape(18.dp))
-                .clip(RoundedCornerShape(18.dp))
-                .background(colors.cardBackground)
+                .then(
+                    if (glass != null) {
+                        Modifier.glassFloating(glass, PillShape, colors.cardBackground)
+                    } else {
+                        Modifier
+                            .shadow(6.dp, PillShape)
+                            .clip(PillShape)
+                            .background(colors.cardBackground)
+                    }
+                )
                 .padding(horizontal = 18.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center
         ) {

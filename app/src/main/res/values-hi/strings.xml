@@ -1824,6 +1824,7 @@
         <item>रिज़्यूम, जारी, ऑटोप्ले</item>
         <item>विनाइल, कैसेट, रिकॉर्ड, लेआउट</item>
         <item>बैटरी, बचत</item>
+        <item>कांच, ग्लास, लिक्विड, धुंधला, ब्लर, फ़्रॉस्टेड, पारदर्शी, अपवर्तन, ऊपर का बार, हेडर</item>
     </string-array>
     <string name="player_background_image">इमेज</string>
     <string name="title_weight_default">लेआउट का डिफ़ॉल्ट</string>
@@ -2181,4 +2182,55 @@
     <string name="setup_feature_sound_title">शानदार आवाज़</string>
     <string name="setup_feature_lyrics_title">साथ में गाइए</string>
     <string name="setup_feature_style_title">बिल्कुल आपके जैसा</string>
+    <string name="glass_title">लिक्विड ग्लास</string>
+    <string name="glass_summary_off">बंद</string>
+    <string name="glass_reset_message">लेवल, फ़िनिश, दिखने की जगहें, ग्लो और बैटरी बचत अपनी मूल सेटिंग पर लौट आएंगी।</string>
+    <string name="glass_enable_title">लिक्विड ग्लास इस्तेमाल करें</string>
+    <string name="glass_enable_summary">बार, पैनल और कार्ड को पारदर्शी कांच जैसा बनाएं, जो पीछे की चीज़ों को धुंधला कर दे</string>
+    <string name="glass_section_level">लेवल</string>
+    <string name="glass_level_frosted">फ़्रॉस्टेड</string>
+    <string name="glass_level_glossy">ग्लॉसी</string>
+    <string name="glass_level_liquid">लिक्विड</string>
+    <string name="glass_level_frosted_summary">हल्का धुंधलापन, रंगीन भराव और पतला किनारा।</string>
+    <string name="glass_level_glossy_summary">साथ में रोशनी पकड़ने वाला किनारा और पीछे से आते गहरे रंग।</string>
+    <string name="glass_level_liquid_summary">साथ में लेंस जैसा अपवर्तन, जो कांच के किनारों के पास पीछे की चीज़ों को मोड़ देता है।</string>
+    <string name="glass_level_liquid_unsupported">लिक्विड के लिए Android 13 या नया वर्शन चाहिए।</string>
+    <string name="glass_section_finish">फ़िनिश</string>
+    <string name="glass_blur_title">धुंधलापन</string>
+    <string name="glass_tint_title">टिंट</string>
+    <string name="glass_highlight_title">किनारे की चमक</string>
+    <string name="glass_shadow_title">छाया</string>
+    <string name="glass_refraction_title">अपवर्तन</string>
+    <string name="glass_depth_title">गहराई</string>
+    <string name="glass_depth_summary">मोटे लेंस की तरह, बीच से ज़्यादा किनारों को मोड़ें</string>
+    <string name="glass_fringe_title">रंगीन किनारा</string>
+    <string name="glass_fringe_summary">किनारों पर रोशनी को हल्के इंद्रधनुष में बांटें</string>
+    <string name="glass_finish_hint">टिंट तय करता है कि कांच में थीम का कितना रंग भरा हो। कम वैल्यू पर बैकग्राउंड ज़्यादा दिखता है।</string>
+    <string name="glass_blur_unsupported">लाइव धुंधलेपन के लिए Android 12 या नया वर्शन चाहिए, इसलिए यहां कांच फ़्रॉस्टेड टिंट इस्तेमाल करता है।</string>
+    <string name="glass_section_surfaces">कहां दिखे</string>
+    <string name="glass_surface_navigation">टैब बार</string>
+    <string name="glass_surface_navigation_summary">नीचे वाला बार, या चौड़ी स्क्रीन पर साइड रेल</string>
+    <string name="glass_surface_top_bars">ऊपर के बार</string>
+    <string name="glass_surface_top_bars_summary">पेज के हेडर, जिनके नीचे से सूची स्क्रॉल होती है</string>
+    <string name="glass_surface_mini_player">मिनी प्लेयर</string>
+    <string name="glass_surface_mini_player_summary">नेविगेशन के ऊपर वाला बार, जिसमें चल रहा गाना दिखता है</string>
+    <string name="glass_surface_dialogs">डायलॉग और मेन्यू</string>
+    <string name="glass_surface_dialogs_summary">पॉप-अप, शीट, मेन्यू और चुनने वाला बार</string>
+    <string name="glass_surface_player_controls">प्लेयर कंट्रोल</string>
+    <string name="glass_surface_player_controls_summary">फ़ुल प्लेयर और लिरिक्स में बार, बटन और चिप</string>
+    <string name="glass_surface_artwork">एल्बम आर्ट</string>
+    <string name="glass_surface_artwork_summary">फ़ुल प्लेयर और लिरिक्स में कवर पर कांच जैसी चमक</string>
+    <string name="glass_surface_list_cards">लाइब्रेरी कार्ड</string>
+    <string name="glass_surface_list_cards_summary">लाइब्रेरी और आंकड़े में सेक्शन कार्ड</string>
+    <string name="glass_surface_settings_cards">सेटिंग कार्ड</string>
+    <string name="glass_surface_settings_cards_summary">इस पेज जैसे सेटिंग पेजों के कार्ड</string>
+    <string name="glass_section_background">बैकग्राउंड</string>
+    <string name="glass_ambient_title">एम्बिएंट ग्लो</string>
+    <string name="glass_ambient_summary">हर चीज़ के पीछे आपके एक्सेंट रंग और एल्बम आर्ट से हल्का रंग, ताकि कांच में कुछ दिखे</string>
+    <string name="glass_ambient_strength_title">ग्लो की तीव्रता</string>
+    <string name="glass_ambient_image_hint">आपकी ऐप बैकग्राउंड इमेज दिख रही है, इसलिए ग्लो छिपा रहता है।</string>
+    <string name="glass_section_power">पावर</string>
+    <string name="glass_saver_title">बैटरी बचाएं</string>
+    <string name="glass_saver_summary">बैटरी सेवर में, ऐनिमेशन बंद होने पर या कम मेमोरी वाले फ़ोन पर लाइव धुंधलेपन की जगह फ़्रॉस्टेड टिंट इस्तेमाल करें</string>
+    <string name="glass_saver_active">अभी बैटरी बचाई जा रही है, इसलिए कांच फ़्रॉस्टेड टिंट इस्तेमाल कर रहा है।</string>
 </resources>

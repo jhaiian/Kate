@@ -1,7 +1,6 @@
 package com.jhaiian.kate.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -45,6 +43,7 @@ import com.jhaiian.kate.playback.KateRadio
 import com.jhaiian.kate.playback.PlayerController
 import com.jhaiian.kate.playback.RadioSeed
 import com.jhaiian.kate.ui.settings.RowDivider
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 
 object RadioRequest {
@@ -101,8 +100,7 @@ fun KateRadioHost() {
                 .padding(horizontal = 24.dp, vertical = 24.dp)
                 .widthIn(max = 440.dp)
                 .heightIn(max = screenHeight * 0.85f)
-                .clip(RoundedCornerShape(28.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(28.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(28.dp))
         ) {
             Row(

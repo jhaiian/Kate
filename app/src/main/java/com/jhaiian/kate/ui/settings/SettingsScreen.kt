@@ -3,6 +3,7 @@ package com.jhaiian.kate.ui.settings
 import androidx.compose.material.icons.outlined.TravelExplore
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateRowArrow
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.components.kateTileTint
 import com.jhaiian.kate.ui.components.kateIconTile
 import android.widget.Toast
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.SystemUpdate
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.update.UpdateChecker
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.GraphicEq
@@ -163,8 +165,7 @@ fun SettingsScreen(
                         Column(
                             modifier = Modifier
                                 .padding(horizontal = 20.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(colors.cardBackground)
+                                .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                         ) {
                             SettingsRow(
                                 icon = Icons.Outlined.Palette,
@@ -260,8 +261,7 @@ fun SettingsScreen(
                             .widthIn(max = 680.dp)
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(colors.cardBackground)
+                            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                     ) {
                         SettingsRow(
                             icon = Icons.Outlined.Info,

@@ -1790,6 +1790,7 @@
         <item>tiếp tục, tự động phát</item>
         <item>đĩa than, băng cassette, bố cục</item>
         <item>pin, tiết kiệm</item>
+        <item>kính, lỏng, liquid glass, làm mờ, kính mờ, trong suốt, khúc xạ, bóng loáng, thanh trên cùng, tiêu đề</item>
     </string-array>
     <string name="player_background_image">Hình ảnh</string>
     <string name="title_weight_default">Mặc định theo bố cục</string>
@@ -2142,4 +2143,55 @@
     <string name="setup_feature_sound_title">Âm thanh tuyệt vời</string>
     <string name="setup_feature_lyrics_title">Hát theo cùng bạn</string>
     <string name="setup_feature_style_title">Mang phong cách của bạn</string>
+    <string name="glass_title">Kính lỏng</string>
+    <string name="glass_summary_off">Tắt</string>
+    <string name="glass_reset_message">Mức độ, hoàn thiện, vị trí hiển thị, ánh sáng nền và tiết kiệm pin sẽ trở về cài đặt ban đầu.</string>
+    <string name="glass_enable_title">Dùng hiệu ứng kính lỏng</string>
+    <string name="glass_enable_summary">Biến thanh, bảng và thẻ thành kính trong suốt, làm mờ những gì phía sau</string>
+    <string name="glass_section_level">Mức độ</string>
+    <string name="glass_level_frosted">Kính mờ</string>
+    <string name="glass_level_glossy">Bóng loáng</string>
+    <string name="glass_level_liquid">Lỏng</string>
+    <string name="glass_level_frosted_summary">Làm mờ nhẹ với lớp phủ màu và viền mảnh.</string>
+    <string name="glass_level_glossy_summary">Thêm viền bắt sáng và màu sắc phía sau rực rỡ hơn.</string>
+    <string name="glass_level_liquid_summary">Thêm khúc xạ thấu kính, uốn cong những gì phía sau ở gần mép kính.</string>
+    <string name="glass_level_liquid_unsupported">Mức Lỏng cần Android 13 trở lên.</string>
+    <string name="glass_section_finish">Hoàn thiện</string>
+    <string name="glass_blur_title">Độ mờ</string>
+    <string name="glass_tint_title">Màu phủ</string>
+    <string name="glass_highlight_title">Viền sáng</string>
+    <string name="glass_shadow_title">Bóng đổ</string>
+    <string name="glass_refraction_title">Khúc xạ</string>
+    <string name="glass_depth_title">Chiều sâu</string>
+    <string name="glass_depth_summary">Uốn cong mép nhiều hơn phần giữa, như một thấu kính dày</string>
+    <string name="glass_fringe_title">Viền cầu vồng</string>
+    <string name="glass_fringe_summary">Tách ánh sáng thành cầu vồng nhạt ở các mép</string>
+    <string name="glass_finish_hint">Màu phủ quyết định lượng màu chủ đề phủ lên kính. Giá trị càng thấp, nền càng lộ rõ.</string>
+    <string name="glass_blur_unsupported">Làm mờ trực tiếp cần Android 12 trở lên, nên ở đây kính dùng màu phủ mờ thay thế.</string>
+    <string name="glass_section_surfaces">Nơi hiển thị</string>
+    <string name="glass_surface_navigation">Thanh tab</string>
+    <string name="glass_surface_navigation_summary">Thanh dưới cùng, hoặc thanh bên trên màn hình rộng</string>
+    <string name="glass_surface_top_bars">Thanh trên cùng</string>
+    <string name="glass_surface_top_bars_summary">Tiêu đề trang, với danh sách cuộn bên dưới</string>
+    <string name="glass_surface_mini_player">Trình phát mini</string>
+    <string name="glass_surface_mini_player_summary">Thanh phía trên thanh điều hướng, hiển thị bài đang phát</string>
+    <string name="glass_surface_dialogs">Hộp thoại và menu</string>
+    <string name="glass_surface_dialogs_summary">Cửa sổ bật lên, bảng trượt, menu và thanh chọn</string>
+    <string name="glass_surface_player_controls">Nút điều khiển trình phát</string>
+    <string name="glass_surface_player_controls_summary">Thanh, nút và nhãn trong trình phát toàn màn hình và lời bài hát</string>
+    <string name="glass_surface_artwork">Ảnh bìa album</string>
+    <string name="glass_surface_artwork_summary">Lớp ánh kính phủ lên ảnh bìa trong trình phát toàn màn hình và lời bài hát</string>
+    <string name="glass_surface_list_cards">Thẻ thư viện</string>
+    <string name="glass_surface_list_cards_summary">Thẻ mục trong Thư viện và Thống kê</string>
+    <string name="glass_surface_settings_cards">Thẻ cài đặt</string>
+    <string name="glass_surface_settings_cards_summary">Các thẻ trên trang cài đặt, như trang này</string>
+    <string name="glass_section_background">Nền</string>
+    <string name="glass_ambient_title">Ánh sáng nền</string>
+    <string name="glass_ambient_summary">Màu dịu từ màu nhấn và ảnh bìa album phía sau mọi thứ, để kính có thứ để hiển thị</string>
+    <string name="glass_ambient_strength_title">Cường độ ánh sáng</string>
+    <string name="glass_ambient_image_hint">Ảnh nền ứng dụng đang hiển thị, nên ánh sáng nền được ẩn.</string>
+    <string name="glass_section_power">Năng lượng</string>
+    <string name="glass_saver_title">Tiết kiệm pin</string>
+    <string name="glass_saver_summary">Dùng màu phủ mờ thay cho làm mờ trực tiếp khi bật Trình tiết kiệm pin, khi tắt hiệu ứng chuyển động hoặc trên điện thoại ít bộ nhớ</string>
+    <string name="glass_saver_active">Đang tiết kiệm pin nên kính dùng màu phủ mờ.</string>
 </resources>

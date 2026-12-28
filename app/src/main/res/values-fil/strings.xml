@@ -1824,6 +1824,7 @@
         <item>ituloy, resume, autoplay, simula</item>
         <item>vinyl, plaka, cassette, layout</item>
         <item>baterya, battery, tipid</item>
+        <item>salamin, glass, liquid, blur, frosted, malinaw, transparent, refraction, makintab, top bar, header</item>
     </string-array>
     <string name="player_background_image">Larawan</string>
     <string name="title_weight_default">Default ng layout</string>
@@ -2181,4 +2182,55 @@
     <string name="setup_feature_sound_title">Ang ganda ng tunog</string>
     <string name="setup_feature_lyrics_title">Sabayan ang kanta</string>
     <string name="setup_feature_style_title">Bagay sa’yo</string>
+    <string name="glass_title">Liquid glass</string>
+    <string name="glass_summary_off">Naka-off</string>
+    <string name="glass_reset_message">Babalik sa orihinal na setting ang level, finish, mga lugar, glow, at pagtitipid ng baterya.</string>
+    <string name="glass_enable_title">Gamitin ang liquid glass</string>
+    <string name="glass_enable_summary">Gawing malinaw na salamin ang mga bar, panel, at card na nagpapalabo sa nasa likod nito</string>
+    <string name="glass_section_level">Level</string>
+    <string name="glass_level_frosted">Frosted</string>
+    <string name="glass_level_glossy">Makintab</string>
+    <string name="glass_level_liquid">Liquid</string>
+    <string name="glass_level_frosted_summary">Malambot na blur na may kulay na fill at manipis na gilid.</string>
+    <string name="glass_level_glossy_summary">May dagdag na gilid na sumasalo ng liwanag at mas matingkad na kulay mula sa likod.</string>
+    <string name="glass_level_liquid_summary">May dagdag na lens refraction na bumabaluktot sa nasa likod malapit sa gilid ng salamin.</string>
+    <string name="glass_level_liquid_unsupported">Kailangan ng Android 13 o mas bago para sa Liquid.</string>
+    <string name="glass_section_finish">Finish</string>
+    <string name="glass_blur_title">Blur</string>
+    <string name="glass_tint_title">Tint</string>
+    <string name="glass_highlight_title">Kinang ng gilid</string>
+    <string name="glass_shadow_title">Anino</string>
+    <string name="glass_refraction_title">Refraction</string>
+    <string name="glass_depth_title">Lalim</string>
+    <string name="glass_depth_summary">Mas baluktutin ang gilid kaysa sa gitna, parang makapal na lens</string>
+    <string name="glass_fringe_title">Kulay sa gilid</string>
+    <string name="glass_fringe_summary">Hatiin ang liwanag sa malabong bahaghari sa mga gilid</string>
+    <string name="glass_finish_hint">Tinutukoy ng tint kung gaano karaming kulay ng tema ang pumupuno sa salamin. Kapag mas mababa, mas kita ang background.</string>
+    <string name="glass_blur_unsupported">Kailangan ng Android 12 o mas bago para sa live blur, kaya frosted tint ang gamit ng salamin dito.</string>
+    <string name="glass_section_surfaces">Saan lalabas</string>
+    <string name="glass_surface_navigation">Tab bar</string>
+    <string name="glass_surface_navigation_summary">Ang bar sa ibaba, o ang side rail sa malalapad na screen</string>
+    <string name="glass_surface_top_bars">Mga top bar</string>
+    <string name="glass_surface_top_bars_summary">Mga header ng page, habang nag-i-scroll ang listahan sa ilalim nito</string>
+    <string name="glass_surface_mini_player">Mini Player</string>
+    <string name="glass_surface_mini_player_summary">Ang bar sa itaas ng navigation na nagpapakita ng tumutugtog</string>
+    <string name="glass_surface_dialogs">Mga dialog at menu</string>
+    <string name="glass_surface_dialogs_summary">Mga pop-up, sheet, menu, at ang selection bar</string>
+    <string name="glass_surface_player_controls">Mga kontrol ng player</string>
+    <string name="glass_surface_player_controls_summary">Mga bar, button, at chip sa full player at sa lyrics</string>
+    <string name="glass_surface_artwork">Album art</string>
+    <string name="glass_surface_artwork_summary">Kinang ng salamin sa ibabaw ng cover sa full player at sa lyrics</string>
+    <string name="glass_surface_list_cards">Mga card ng Aklatan</string>
+    <string name="glass_surface_list_cards_summary">Mga section card sa Aklatan at Stats</string>
+    <string name="glass_surface_settings_cards">Mga card ng Setting</string>
+    <string name="glass_surface_settings_cards_summary">Ang mga card sa mga page ng setting tulad nito</string>
+    <string name="glass_section_background">Background</string>
+    <string name="glass_ambient_title">Ambient glow</string>
+    <string name="glass_ambient_summary">Malambot na kulay mula sa accent color mo at sa album art sa likod ng lahat, para may maipakita ang salamin</string>
+    <string name="glass_ambient_strength_title">Lakas ng glow</string>
+    <string name="glass_ambient_image_hint">Nakalabas ang background image ng app mo, kaya nakatago ang glow.</string>
+    <string name="glass_section_power">Baterya</string>
+    <string name="glass_saver_title">Magtipid ng baterya</string>
+    <string name="glass_saver_summary">Gumamit ng frosted tint sa halip na live blur kapag naka-Battery Saver, naka-off ang animation, o sa mga phone na kaunti ang memory</string>
+    <string name="glass_saver_active">Nagtitipid ng baterya ngayon, kaya frosted tint ang gamit ng salamin.</string>
 </resources>

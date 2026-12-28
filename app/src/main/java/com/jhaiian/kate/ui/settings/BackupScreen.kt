@@ -79,6 +79,8 @@ import com.jhaiian.kate.data.SmartPlaylistStore
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
 import com.jhaiian.kate.ui.components.LocalKateHaptics
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import kotlinx.coroutines.launch
 import java.text.DateFormat
@@ -176,8 +178,7 @@ fun BackupScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     Column(
                         modifier = Modifier
                             .padding(horizontal = 20.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(colors.cardBackground)
+                            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                     ) {
                         BackupSection.entries.forEachIndexed { index, section ->
                             if (index > 0) RowDivider(colors.divider)
@@ -300,8 +301,7 @@ private fun RestoreDialog(
                 .padding(horizontal = 20.dp, vertical = 24.dp)
                 .widthIn(max = 520.dp)
                 .heightIn(max = screenHeight * 0.88f)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp)) {
@@ -387,8 +387,7 @@ private fun RestoreDoneDialog(result: RestoreResult?, onRestart: () -> Unit) {
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 440.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
                 .padding(24.dp)
         ) {

@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.ui.components.GlassTopBarScaffold
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -63,9 +64,11 @@ import com.jhaiian.kate.ui.components.KateIconButton
 import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
 import com.jhaiian.kate.ui.components.buttonTint
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.theme.CustomPalette
 import com.jhaiian.kate.ui.theme.CustomTheme
 import com.jhaiian.kate.ui.theme.CustomThemeRepository
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import com.jhaiian.kate.ui.theme.LookAndFeelSettings
 import com.jhaiian.kate.ui.theme.MAX_CUSTOM_THEME_DESCRIPTION_LENGTH
@@ -219,14 +222,18 @@ private fun CustomThemesList(
     val colors = LocalClintColors.current
     val bottomPadding = LocalBottomContentPadding.current
     Box(modifier = modifier.fillMaxSize().background(colors.background)) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            ThemePageHeader(title = stringResource(R.string.custom_themes_title), onBack = onBack)
+        GlassTopBarScaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                ThemePageHeader(title = stringResource(R.string.custom_themes_title), onBack = onBack)
+            }
+        ) { top ->
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = bottomPadding)
+                    .padding(top = top, bottom = bottomPadding)
             ) {
                 Column(modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth()) {
                     SettingsCard {
@@ -449,30 +456,34 @@ private fun CustomThemeEditor(
     }
 
     Box(modifier = modifier.fillMaxSize().background(colors.background)) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            ThemePageHeader(
-                title = stringResource(if (isNew) R.string.custom_theme_editor_new_title else R.string.custom_theme_editor_edit_title),
-                onBack = leave,
-                actions = {
-                    KateIconButton(
-                        enabled = modeDirty,
-                        onClick = { if (editingLight) light = initial.light else dark = initial.dark }
-                    ) {
-                        KateIcon(
-                            imageVector = Icons.Outlined.RestartAlt,
-                            contentDescription = stringResource(R.string.custom_theme_reset),
-                            tint = buttonTint(colors.secondaryText).copy(alpha = if (modeDirty) 1f else 0.38f)
+        GlassTopBarScaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                ThemePageHeader(
+                    title = stringResource(if (isNew) R.string.custom_theme_editor_new_title else R.string.custom_theme_editor_edit_title),
+                    onBack = leave,
+                    actions = {
+                        KateIconButton(
+                            enabled = modeDirty,
+                            onClick = { if (editingLight) light = initial.light else dark = initial.dark }
+                        ) {
+                            KateIcon(
+                                imageVector = Icons.Outlined.RestartAlt,
+                                contentDescription = stringResource(R.string.custom_theme_reset),
+                                tint = buttonTint(colors.secondaryText).copy(alpha = if (modeDirty) 1f else 0.38f)
+                            )
+                        }
+                        KateTextButton(
+                            label = stringResource(R.string.custom_theme_save),
+                            role = DialogButtonRole.MAIN,
+                            enabled = canSave,
+                            onClick = { onSave(CustomTheme(initial.id, name.trim(), light, dark, description.trim())) }
                         )
                     }
-                    KateTextButton(
-                        label = stringResource(R.string.custom_theme_save),
-                        role = DialogButtonRole.MAIN,
-                        enabled = canSave,
-                        onClick = { onSave(CustomTheme(initial.id, name.trim(), light, dark, description.trim())) }
-                    )
-                }
-            )
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().imePadding()) {
+                )
+            }
+        ) { top ->
+            BoxWithConstraints(modifier = Modifier.fillMaxSize().imePadding()) {
                 if (maxWidth >= 840.dp) {
                     Row(modifier = Modifier.fillMaxSize()) {
                         Column(
@@ -480,7 +491,7 @@ private fun CustomThemeEditor(
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .verticalScroll(rememberScrollState())
-                                .padding(horizontal = 20.dp)
+                                .padding(start = 20.dp, end = 20.dp, top = top)
                         ) {
                             fields()
                             Spacer(modifier = Modifier.height(8.dp))
@@ -492,7 +503,7 @@ private fun CustomThemeEditor(
                                 .weight(1.1f)
                                 .fillMaxHeight()
                                 .verticalScroll(rememberScrollState())
-                                .padding(horizontal = 20.dp)
+                                .padding(start = 20.dp, end = 20.dp, top = top)
                         ) {
                             ThemePreviewPage(palette, editingLight)
                             Spacer(modifier = Modifier.height(24.dp))
@@ -503,7 +514,7 @@ private fun CustomThemeEditor(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 20.dp),
+                            .padding(start = 20.dp, end = 20.dp, top = top),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Column(modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth()) {
@@ -645,8 +656,7 @@ private fun ColorSlotGroups(palette: CustomPalette, onPick: (ThemeSlot) -> Unit)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
         ) {
             ThemeSlot.entries.filter { it.group == group }.forEachIndexed { index, slot ->
                 if (index > 0) RowDivider(colors.divider)
@@ -677,8 +687,7 @@ private fun ConfirmDialog(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 480.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Text(

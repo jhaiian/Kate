@@ -1824,6 +1824,7 @@
         <item>fortsetzen, autoplay, automatisch</item>
         <item>vinyl, schallplatte, kassette, layout</item>
         <item>akku, batterie, energiesparen</item>
+        <item>glas, flüssig, liquid glass, unschärfe, milchglas, durchsichtig, transparent, lichtbrechung, glänzend, obere leiste, kopfzeile</item>
     </string-array>
     <string name="player_background_image">Bild</string>
     <string name="title_weight_default">Layout-Standard</string>
@@ -2181,4 +2182,55 @@
     <string name="setup_feature_sound_title">Klingt großartig</string>
     <string name="setup_feature_lyrics_title">Singt mit</string>
     <string name="setup_feature_style_title">Sieht aus wie du</string>
+    <string name="glass_title">Liquid Glass</string>
+    <string name="glass_summary_off">Aus</string>
+    <string name="glass_reset_message">Stufe, Aussehen, Einsatzorte, Leuchten und Energiesparen werden auf ihre ursprünglichen Einstellungen zurückgesetzt.</string>
+    <string name="glass_enable_title">Liquid Glass verwenden</string>
+    <string name="glass_enable_summary">Verwandelt Leisten, Bedienfelder und Karten in durchsichtiges Glas, das den Hintergrund weichzeichnet</string>
+    <string name="glass_section_level">Stufe</string>
+    <string name="glass_level_frosted">Milchglas</string>
+    <string name="glass_level_glossy">Glänzend</string>
+    <string name="glass_level_liquid">Flüssig</string>
+    <string name="glass_level_frosted_summary">Sanfte Unschärfe mit getönter Füllung und feinem Rand.</string>
+    <string name="glass_level_glossy_summary">Dazu ein Rand, der das Licht einfängt, und kräftigere Farben aus dem Hintergrund.</string>
+    <string name="glass_level_liquid_summary">Dazu eine Linsenbrechung, die den Hintergrund an den Rändern des Glases verzerrt.</string>
+    <string name="glass_level_liquid_unsupported">„Flüssig“ erfordert Android 13 oder neuer.</string>
+    <string name="glass_section_finish">Aussehen</string>
+    <string name="glass_blur_title">Unschärfe</string>
+    <string name="glass_tint_title">Tönung</string>
+    <string name="glass_highlight_title">Lichtkante</string>
+    <string name="glass_shadow_title">Schatten</string>
+    <string name="glass_refraction_title">Lichtbrechung</string>
+    <string name="glass_depth_title">Tiefe</string>
+    <string name="glass_depth_summary">Ränder stärker brechen als die Mitte, wie bei einer dicken Linse</string>
+    <string name="glass_fringe_title">Farbsaum</string>
+    <string name="glass_fringe_summary">Licht an den Rändern in einen zarten Regenbogen auffächern</string>
+    <string name="glass_finish_hint">Die Tönung bestimmt, wie viel Designfarbe das Glas füllt. Niedrigere Werte lassen mehr vom Hintergrund durch.</string>
+    <string name="glass_blur_unsupported">Live-Unschärfe erfordert Android 12 oder neuer, daher nutzt das Glas hier eine matte Tönung.</string>
+    <string name="glass_section_surfaces">Wo das Glas erscheint</string>
+    <string name="glass_surface_navigation">Tableiste</string>
+    <string name="glass_surface_navigation_summary">Die untere Leiste oder die Seitenleiste auf breiten Bildschirmen</string>
+    <string name="glass_surface_top_bars">Obere Leisten</string>
+    <string name="glass_surface_top_bars_summary">Seitenköpfe, unter denen die Liste durchscrollt</string>
+    <string name="glass_surface_mini_player">Mini-Player</string>
+    <string name="glass_surface_mini_player_summary">Die Leiste über der Navigation, die den aktuellen Titel zeigt</string>
+    <string name="glass_surface_dialogs">Dialoge und Menüs</string>
+    <string name="glass_surface_dialogs_summary">Pop-up-Karten, Auswahlfenster, Menüs und die Auswahlleiste</string>
+    <string name="glass_surface_player_controls">Player-Steuerung</string>
+    <string name="glass_surface_player_controls_summary">Leisten, Tasten und Chips im großen Player und bei den Songtexten</string>
+    <string name="glass_surface_artwork">Albumcover</string>
+    <string name="glass_surface_artwork_summary">Ein Glasschimmer über dem Cover im großen Player und bei den Songtexten</string>
+    <string name="glass_surface_list_cards">Bibliothekskarten</string>
+    <string name="glass_surface_list_cards_summary">Abschnittskarten in Bibliothek und Statistik</string>
+    <string name="glass_surface_settings_cards">Einstellungskarten</string>
+    <string name="glass_surface_settings_cards_summary">Die Karten auf Einstellungsseiten wie dieser</string>
+    <string name="glass_section_background">Hintergrund</string>
+    <string name="glass_ambient_title">Umgebungsleuchten</string>
+    <string name="glass_ambient_summary">Sanfte Farben aus Akzentfarbe und Albumcover hinter allem, damit das Glas etwas zu zeigen hat</string>
+    <string name="glass_ambient_strength_title">Leuchtstärke</string>
+    <string name="glass_ambient_image_hint">Dein App-Hintergrundbild wird angezeigt, daher bleibt das Leuchten ausgeblendet.</string>
+    <string name="glass_section_power">Energie</string>
+    <string name="glass_saver_title">Energie sparen</string>
+    <string name="glass_saver_summary">Im Energiesparmodus, bei ausgeschalteten Animationen oder auf Geräten mit wenig Arbeitsspeicher eine matte Tönung statt Live-Unschärfe verwenden</string>
+    <string name="glass_saver_active">Energiesparen ist gerade aktiv, daher nutzt das Glas eine matte Tönung.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.ui.components.GlassTopBarScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,8 +41,10 @@ import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateIconButton
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
 import com.jhaiian.kate.ui.components.buttonTint
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.player.LrcLibConsentDialog
 import com.jhaiian.kate.ui.tags.TagLookupConsentDialog
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 
 @Composable
@@ -56,35 +58,34 @@ fun OnlineSettingsScreen(
     var showTagLookupConsent by remember { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colors.background)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
-            ) {
-                KateIconButton(onClick = onBack) {
-                    KateIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back),
-                        tint = buttonTint(colors.onSurface)
+        GlassTopBarScaffold(
+            modifier = Modifier.fillMaxSize().background(colors.background),
+            topBar = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
+                ) {
+                    KateIconButton(onClick = onBack) {
+                        KateIcon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            tint = buttonTint(colors.onSurface)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.online_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onSurface
                     )
                 }
-                Text(
-                    text = stringResource(R.string.online_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface
-                )
             }
-
+        ) { top ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = LocalBottomContentPadding.current),
+                contentPadding = PaddingValues(top = top, bottom = LocalBottomContentPadding.current),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 item {
@@ -132,8 +133,7 @@ private fun OnlineLyricsSection(enabled: Boolean, onEnableRequest: () -> Unit, o
         Column(
             modifier = Modifier
                 .padding(horizontal = 20.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
         ) {
             SettingsSwitchRow(
                 icon = Icons.Outlined.TravelExplore,
@@ -186,8 +186,7 @@ private fun OnlineTagsSection(enabled: Boolean, onEnableRequest: () -> Unit, onD
         Column(
             modifier = Modifier
                 .padding(horizontal = 20.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
         ) {
             SettingsSwitchRow(
                 icon = Icons.Outlined.Sell,

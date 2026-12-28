@@ -57,6 +57,8 @@ import com.jhaiian.kate.ui.components.KateIconButton
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
 import com.jhaiian.kate.ui.components.SquircleShape
 import com.jhaiian.kate.ui.components.buttonTint
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 
 private const val AUTHOR_URL = "https://github.com/jhaiian"
@@ -176,8 +178,7 @@ private fun LazyListScope.infoCard(@StringRes header: Int, content: @Composable 
                 modifier = Modifier
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(colors.cardBackground)
+                    .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                     .padding(16.dp),
                 content = content
             )
@@ -385,8 +386,7 @@ fun SupportScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(colors.cardBackground)
+                            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                             .padding(20.dp)
                     ) {
                         Text(
@@ -408,8 +408,7 @@ fun SupportScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(colors.cardBackground)
+                            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                     ) {
                         SettingsRow(
                             icon = Icons.Outlined.Groups,

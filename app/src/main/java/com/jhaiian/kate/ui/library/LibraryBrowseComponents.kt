@@ -1,5 +1,7 @@
 package com.jhaiian.kate.ui.library
 
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LibraryLayoutPreferences
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateRowArrow
@@ -476,8 +478,7 @@ internal fun CategorySwitcherDialog(
             modifier = Modifier
                 .padding(horizontal = 32.dp)
                 .widthIn(max = 340.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(28.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(28.dp))
                 .padding(bottom = 10.dp)
         ) {

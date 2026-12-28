@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.ui.components.KateBottomSheet
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.jhaiian.kate.attempt
 import com.jhaiian.kate.ui.components.kateChoiceTint
@@ -9,6 +10,8 @@ import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateDialogActions
 import com.jhaiian.kate.ui.components.DialogButtonRole
 import com.jhaiian.kate.ui.components.KateTextButton
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.components.GlassTopBarScaffold
 import com.jhaiian.kate.ui.components.kateTileTint
 import com.jhaiian.kate.ui.components.kateIconTile
 import com.jhaiian.kate.ui.components.buttonTint
@@ -116,7 +119,6 @@ import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -126,6 +128,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -165,6 +168,7 @@ import com.jhaiian.kate.ui.theme.ArtworkColorScope
 import com.jhaiian.kate.ui.theme.ClintSwitch
 import com.jhaiian.kate.ui.theme.CornerStyleOptions
 import com.jhaiian.kate.ui.theme.DoubleTapOptions
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.HapticsOptions
 import com.jhaiian.kate.ui.theme.HomeSectionOptions
 import com.jhaiian.kate.ui.theme.IntensityOptions
@@ -251,6 +255,8 @@ private const val ClintGeckoUrl = "https://github.com/jhaiian/ClintGecko"
 
 private const val PreviewProgress = 0.42f
 
+private const val DisabledTileAlpha = 0.4f
+
 @Composable
 fun LookAndFeelHubScreen(
     settings: LookAndFeelSettings,
@@ -265,7 +271,8 @@ fun LookAndFeelHubScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onStylesClick: () -> Unit = {},
-    onVisualizerClick: () -> Unit = {}
+    onVisualizerClick: () -> Unit = {},
+    onGlassClick: () -> Unit = {}
 ) {
     val colors = LocalClintColors.current
     var confirmReset by remember { mutableStateOf(false) }
@@ -305,6 +312,14 @@ fun LookAndFeelHubScreen(
                 subtitle = themeSummary(settings),
                 colors = colors,
                 onClick = onThemeColorsClick
+            )
+            RowDivider(colors.divider)
+            SettingsRow(
+                icon = Icons.Outlined.BubbleChart,
+                title = stringResource(R.string.glass_title),
+                subtitle = glassSummary(settings),
+                colors = colors,
+                onClick = onGlassClick
             )
             RowDivider(colors.divider)
             SettingsRow(
@@ -1745,10 +1760,11 @@ internal fun ChoiceGroupLabel(text: String) {
 }
 
 @Composable
-private fun ChoiceTiles(
+internal fun ChoiceTiles(
     options: List<Pair<String, Int>>,
     selected: String,
     onSelect: (String) -> Unit,
+    disabled: Set<String> = emptySet(),
     icon: @Composable (key: String, tint: Color) -> Unit
 ) {
     val colors = LocalClintColors.current
@@ -1758,13 +1774,15 @@ private fun ChoiceTiles(
     ) {
         options.forEach { (key, labelRes) ->
             val isSelected = key == selected
+            val isEnabled = key !in disabled
             val tint = kateChoiceTint(isSelected)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .weight(1f)
+                    .alpha(if (isEnabled) 1f else DisabledTileAlpha)
                     .kateChoice(isSelected)
-                    .clickable { if (!isSelected) onSelect(key) }
+                    .clickable(enabled = isEnabled) { if (!isSelected) onSelect(key) }
                     .padding(vertical = 18.dp)
             ) {
                 icon(key, tint)
@@ -2598,38 +2616,42 @@ internal fun LookAndFeelPage(
             .fillMaxSize()
             .background(colors.background)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)
-            ) {
-                KateIconButton(onClick = onBack) {
-                    KateIcon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = buttonTint(colors.onSurface))
-                }
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                KateIconButton(onClick = onReset) {
-                    KateIcon(
-                        imageVector = Icons.Outlined.RestartAlt,
-                        contentDescription = stringResource(R.string.look_reset_action),
-                        tint = buttonTint(colors.secondaryText)
+        GlassTopBarScaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)
+                ) {
+                    KateIconButton(onClick = onBack) {
+                        KateIcon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = buttonTint(colors.onSurface))
+                    }
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
+                    KateIconButton(onClick = onReset) {
+                        KateIcon(
+                            imageVector = Icons.Outlined.RestartAlt,
+                            contentDescription = stringResource(R.string.look_reset_action),
+                            tint = buttonTint(colors.secondaryText)
+                        )
+                    }
                 }
             }
+        ) { top ->
             val bottomPadding = LocalBottomContentPadding.current
-            val list: @Composable (Modifier) -> Unit = { listModifier ->
+            val list: @Composable (Modifier, Dp) -> Unit = { listModifier, listTop ->
                 LazyColumn(
                     modifier = listModifier,
-                    contentPadding = PaddingValues(bottom = bottomPadding),
+                    contentPadding = PaddingValues(top = listTop, bottom = bottomPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     item {
@@ -2641,7 +2663,7 @@ internal fun LookAndFeelPage(
                 }
             }
             if (pinned == null) {
-                list(Modifier.fillMaxSize())
+                list(Modifier.fillMaxSize(), top)
             } else {
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val sideBySide = maxWidth >= 600.dp && maxWidth > maxHeight
@@ -2652,14 +2674,14 @@ internal fun LookAndFeelPage(
                                     .weight(0.45f)
                                     .fillMaxHeight()
                                     .verticalScroll(rememberScrollState())
-                                    .padding(bottom = bottomPadding)
+                                    .padding(top = top, bottom = bottomPadding)
                             ) {
                                 pinned()
                             }
-                            list(Modifier.weight(0.55f).fillMaxHeight())
+                            list(Modifier.weight(0.55f).fillMaxHeight(), top)
                         }
                     } else {
-                        Column(modifier = Modifier.fillMaxSize()) {
+                        Column(modifier = Modifier.fillMaxSize().padding(top = top)) {
                             Box(
                                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                                 contentAlignment = Alignment.TopCenter
@@ -2668,7 +2690,7 @@ internal fun LookAndFeelPage(
                                     pinned()
                                 }
                             }
-                            list(Modifier.fillMaxWidth().weight(1f))
+                            list(Modifier.fillMaxWidth().weight(1f), 0.dp)
                         }
                     }
                 }
@@ -2685,8 +2707,7 @@ internal fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.cardBackground),
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground),
         content = content
     )
 }
@@ -2700,8 +2721,7 @@ private fun LookPreviewCard(settings: LookAndFeelSettings) {
             modifier = Modifier
                 .padding(horizontal = 20.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .padding(16.dp)
         ) {
             Text(
@@ -2789,8 +2809,7 @@ internal fun ResetDefaultsDialog(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 480.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Text(
@@ -2827,7 +2846,7 @@ internal fun ResetDefaultsDialog(
 private fun ThemeSheet(current: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
     val colors = LocalClintColors.current
     val sheetState = rememberKateSheetState()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = colors.cardBackground) {
+    KateBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         MatchAppSystemBars()
         Text(
             text = stringResource(R.string.sheet_select_theme),
@@ -2884,7 +2903,7 @@ private fun AccentSheet(
     val swatchColors = remember(resolvedTheme, intensity, tuning) {
         AccentOptions.associate { it.key to resolveClintTheme(context, resolvedTheme, it.key, intensity, tuning = tuning).primary }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = colors.cardBackground) {
+    KateBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         MatchAppSystemBars()
         Text(
             text = stringResource(R.string.sheet_select_accent),
@@ -2953,7 +2972,7 @@ private fun IntensitySheet(
     val resolvedTheme = if (theme == "light" || theme == "dark") theme else if (colors.isLight) "light" else "dark"
     val artworkSeed = if (appArtworkColors) ArtworkColors.seed else null
     val previewAccent = if (artworkSeed != null) "artwork" else accent
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = colors.cardBackground) {
+    KateBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         MatchAppSystemBars()
         Text(
             text = stringResource(R.string.sheet_select_surface_intensity),

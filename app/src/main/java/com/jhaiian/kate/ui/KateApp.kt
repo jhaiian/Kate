@@ -84,8 +84,25 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.jhaiian.kate.ui.components.GlassAmbientBackdrop
+import com.jhaiian.kate.ui.components.GlassBarShape
+import com.jhaiian.kate.ui.components.GlassAmbientVeil
+import com.jhaiian.kate.ui.components.GlassBackdrops
+import com.jhaiian.kate.ui.components.GlassDialogHost
+import com.jhaiian.kate.ui.components.LocalGlassDialogHost
+import com.jhaiian.kate.ui.components.glassDialogLayers
+import com.jhaiian.kate.ui.components.LocalGlassBackdrops
+import com.jhaiian.kate.ui.components.LocalGlassStyle
+import com.jhaiian.kate.ui.components.glassChrome
+import com.jhaiian.kate.ui.components.glassPanel
+import com.jhaiian.kate.ui.components.rememberGlassLayer
+import com.jhaiian.kate.ui.components.rememberGlassStyle
+import com.jhaiian.kate.ui.theme.GlassPreferences
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.onSizeChanged
@@ -151,6 +168,7 @@ import com.jhaiian.kate.update.UpdateFlowHost
 import com.jhaiian.kate.ui.components.DocumentViewerHost
 import com.jhaiian.kate.ui.settings.CrashLogScreen
 import com.jhaiian.kate.ui.settings.DisplayLookScreen
+import com.jhaiian.kate.ui.settings.GlassLookScreen
 import com.jhaiian.kate.ui.settings.EqualizerScreen
 import com.jhaiian.kate.ui.settings.ParametricEqScreen
 import com.jhaiian.kate.ui.settings.ControlsScreen
@@ -524,7 +542,8 @@ fun KateApp(
                 onMotionClick = { pushPane("settings/look_and_feel/motion") },
                 onBack = popPane,
                 onStylesClick = { pushPane("settings/look_and_feel/styles") },
-                onVisualizerClick = { pushPane("settings/look_and_feel/visualizer") }
+                onVisualizerClick = { pushPane("settings/look_and_feel/visualizer") },
+                onGlassClick = { pushPane("settings/look_and_feel/glass") }
             )
             "settings/look_and_feel/visualizer" -> VisualizerScreen(lookAndFeel, onLookAndFeelChange, popPane)
             "settings/look_and_feel/styles" -> StylesScreen(lookAndFeel, onLookAndFeelChange, popPane)
@@ -541,6 +560,7 @@ fun KateApp(
             "settings/look_and_feel/navigation" -> NavigationLookScreen(lookAndFeel, onLookAndFeelChange, popPane)
             "settings/look_and_feel/motion" -> MotionLookScreen(lookAndFeel, onLookAndFeelChange, popPane)
             "settings/look_and_feel/display" -> DisplayLookScreen(lookAndFeel, onLookAndFeelChange, popPane)
+            "settings/look_and_feel/glass" -> GlassLookScreen(lookAndFeel, onLookAndFeelChange, popPane)
             else -> LaunchedEffect(route) { popPane() }
         }
     }
@@ -597,7 +617,25 @@ fun KateApp(
     }
 
     val appImage = lookAndFeel.appBackgroundImage
-    val contentColors = if (appImage.isEmpty()) colors else colors.copy(background = colors.background.copy(alpha = lookAndFeel.imageDim / 100f))
+    val glass = rememberGlassStyle(lookAndFeel)
+    val ambientStrength = glass?.ambient?.takeIf { it > 0f && appImage.isEmpty() }
+    val contentColors = when {
+        appImage.isNotEmpty() -> colors.copy(background = colors.background.copy(alpha = lookAndFeel.imageDim / 100f))
+        ambientStrength != null -> colors.copy(background = colors.background.copy(alpha = GlassAmbientVeil))
+        else -> colors
+    }
+    val glassSampling = glass?.live == true
+    val navGlass = glass?.takeIf { it.covers(GlassPreferences.SURFACE_NAVIGATION) }
+    val chromeSampled = glassSampling && glass != null &&
+        ((navGlass != null && !useRail) || glass.covers(GlassPreferences.SURFACE_MINI_PLAYER) || glass.covers(GlassPreferences.SURFACE_DIALOGS))
+    val sceneLayer = rememberGlassLayer(glass, veil = contentColors.background)
+    val chromeLayer = rememberLayerBackdrop()
+    val windowLayer = rememberLayerBackdrop()
+    val windowSampled = glassSampling && glass?.covers(GlassPreferences.SURFACE_DIALOGS) == true
+    val dialogHost = remember { GlassDialogHost() }
+    val glassBackdrops = remember(sceneLayer, chromeLayer, windowLayer) {
+        GlassBackdrops(scene = sceneLayer, chrome = chromeLayer, window = windowLayer)
+    }
     val spotlightSpec = rememberSpotlightBringIntoViewSpec()
     val content: @Composable (Modifier) -> Unit = { contentModifier ->
         CompositionLocalProvider(LocalClintColors provides contentColors) {
@@ -829,7 +867,8 @@ fun KateApp(
                             onMotionClick = { navController.navigate("settings/look_and_feel/motion") },
                             onBack = { navController.popBackStack() },
                             onStylesClick = { navController.navigate("settings/look_and_feel/styles") },
-                            onVisualizerClick = { navController.navigate("settings/look_and_feel/visualizer") }
+                            onVisualizerClick = { navController.navigate("settings/look_and_feel/visualizer") },
+                            onGlassClick = { navController.navigate("settings/look_and_feel/glass") }
                         )
                     }
                     composable("settings/look_and_feel/visualizer") {
@@ -903,6 +942,13 @@ fun KateApp(
                             onBack = { navController.popBackStack() }
                         )
                     }
+                    composable("settings/look_and_feel/glass") {
+                        GlassLookScreen(
+                            settings = lookAndFeel,
+                            onSettingsChange = onLookAndFeelChange,
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
                 }
             }
         }
@@ -916,55 +962,77 @@ fun KateApp(
         LocalBottomContentPadding provides bottomContentPadding,
         LocalKateHaptics provides haptics,
         LocalLookAndFeel provides lookAndFeel,
-        LocalLookAndFeelUpdate provides lookUpdate
+        LocalLookAndFeelUpdate provides lookUpdate,
+        LocalGlassStyle provides glass,
+        LocalGlassBackdrops provides glassBackdrops.takeIf { glassSampling },
+        LocalGlassDialogHost provides dialogHost.takeIf { windowSampled }
     ) {
-        Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-            if (appImage.isNotEmpty()) CustomImageBackdrop(appImage, lookAndFeel.imageBlur, 0)
-            if (useRail) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    NavigationRail(
-                        containerColor = kateNavBarColor(),
-                        modifier = Modifier.onSizeChanged { railWidthPx = it.width }
-                    ) {
-                        visibleDestinations.forEach { destination ->
-                            val selected = isRouteSelected(currentRouteName, destination.route)
-                            NavigationRailItem(
-                                selected = selected,
-                                onClick = { onDestinationClick(destination.route) },
-                                colors = clintNavigationRailItemColors(),
-                                icon = {
-                                    KateNavIcon(
-                                        selected = selected,
-                                        icon = if (selected) destination.selectedIcon else destination.unselectedIcon,
-                                        contentDescription = stringResource(destination.labelRes)
-                                    )
-                                },
-                                label = if (labelMode == NavigationPreferences.LABELS_NEVER) {
-                                    null
-                                } else {
-                                    { Text(stringResource(destination.labelRes)) }
-                                },
-                                alwaysShowLabel = labelMode == NavigationPreferences.LABELS_ALWAYS
-                            )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .glassDialogLayers(dialogHost)
+                .then(if (windowSampled) Modifier.layerBackdrop(windowLayer) else Modifier)
+        ) {
+            Box(modifier = Modifier.fillMaxSize().then(if (chromeSampled) Modifier.layerBackdrop(chromeLayer) else Modifier)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(if (glassSampling) Modifier.layerBackdrop(sceneLayer) else Modifier)
+                        .background(colors.background)
+                ) {
+                    ambientStrength?.let { GlassAmbientBackdrop(it) }
+                    if (appImage.isNotEmpty()) CustomImageBackdrop(appImage, lookAndFeel.imageBlur, 0)
+                }
+                if (useRail) {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        NavigationRail(
+                            containerColor = if (navGlass != null) Color.Transparent else kateNavBarColor(),
+                            modifier = Modifier
+                                .onSizeChanged { railWidthPx = it.width }
+                                .then(if (navGlass != null) Modifier.glassPanel(navGlass, GlassBarShape, kateNavBarColor()) else Modifier)
+                        ) {
+                            visibleDestinations.forEach { destination ->
+                                val selected = isRouteSelected(currentRouteName, destination.route)
+                                NavigationRailItem(
+                                    selected = selected,
+                                    onClick = { onDestinationClick(destination.route) },
+                                    colors = clintNavigationRailItemColors(),
+                                    icon = {
+                                        KateNavIcon(
+                                            selected = selected,
+                                            icon = if (selected) destination.selectedIcon else destination.unselectedIcon,
+                                            contentDescription = stringResource(destination.labelRes)
+                                        )
+                                    },
+                                    label = if (labelMode == NavigationPreferences.LABELS_NEVER) {
+                                        null
+                                    } else {
+                                        { Text(stringResource(destination.labelRes)) }
+                                    },
+                                    alwaysShowLabel = labelMode == NavigationPreferences.LABELS_ALWAYS
+                                )
+                            }
                         }
+                        content(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .windowInsetsPadding(sideInsets.only(WindowInsetsSides.End))
+                                .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
+                        )
                     }
+                } else {
                     content(
                         Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .windowInsetsPadding(sideInsets.only(WindowInsetsSides.End))
+                            .fillMaxSize()
+                            .windowInsetsPadding(sideInsets.only(WindowInsetsSides.Horizontal))
                             .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
                     )
                 }
-            } else {
-                content(
-                    Modifier
-                        .fillMaxSize()
-                        .windowInsetsPadding(sideInsets.only(WindowInsetsSides.Horizontal))
-                        .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
-                )
+            }
+            if (!useRail) {
                 NavigationBar(
-                    containerColor = kateNavBarColor(),
+                    containerColor = if (navGlass != null) Color.Transparent else kateNavBarColor(),
                     windowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -972,6 +1040,7 @@ fun KateApp(
                         .graphicsLayer {
                             translationY = navBarHeightPx * maxOf(bottomBarHide.value, playerSheet.progress)
                         }
+                        .then(if (navGlass != null) Modifier.glassChrome(navGlass, GlassBarShape, kateNavBarColor()) else Modifier)
                 ) {
                     visibleDestinations.forEach { destination ->
                         val selected = isRouteSelected(currentRouteName, destination.route)

@@ -1,5 +1,10 @@
 package com.jhaiian.kate.ui.search
 
+import com.jhaiian.kate.ui.components.GlassTopBarScaffold
+import com.jhaiian.kate.ui.components.ProvideGlassContent
+import com.jhaiian.kate.ui.components.glassSource
+import com.jhaiian.kate.ui.theme.GlassPreferences
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.jhaiian.kate.ui.components.kateChoiceText
 import com.jhaiian.kate.ui.components.kateChoice
 import com.jhaiian.kate.ui.components.KateIcon
@@ -75,6 +80,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jhaiian.kate.R
 import com.jhaiian.kate.data.AlbumGroup
@@ -302,286 +308,302 @@ fun SearchScreen(
     val setQuery: (String) -> Unit = { text -> field = TextFieldValue(text, TextRange(text.length)) }
     val saveQuery: () -> Unit = { SearchHistory.record(context, query) }
 
+    val glassLayer = rememberLayerBackdrop()
     Box(modifier = modifier.fillMaxSize().background(colors.background)) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .widthIn(max = 900.dp)
-                    .fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(R.string.nav_search),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 16.dp)
-                )
-                TextField(
-                    value = field,
-                    onValueChange = { field = it },
-                    singleLine = true,
-                    placeholder = { Text(text = stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    leadingIcon = { KateIcon(imageVector = Icons.Outlined.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            KateIconButton(onClick = { field = TextFieldValue() }) {
-                                KateIcon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.search_clear))
-                            }
-                        }
-                    },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = {
-                        saveQuery()
-                        keyboard?.hide()
-                    }),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = colors.cardBackground,
-                        unfocusedContainerColor = colors.cardBackground,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedTextColor = colors.onSurface,
-                        unfocusedTextColor = colors.onSurface,
-                        cursorColor = colors.primary,
-                        focusedLeadingIconColor = colors.primary,
-                        unfocusedLeadingIconColor = colors.secondaryText,
-                        focusedTrailingIconColor = colors.secondaryText,
-                        unfocusedTrailingIconColor = colors.secondaryText,
-                        focusedPlaceholderColor = colors.secondaryText,
-                        unfocusedPlaceholderColor = colors.secondaryText
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                )
-                if (query.isNotBlank()) {
-                    FilterChips(
-                        results = results,
-                        selected = filter,
-                        onSelect = {
-                            haptics.click()
-                            filterKey = it.key
-                        }
-                    )
-                }
-            }
-
-            val current = results
-            when {
-                query.isBlank() && history.isNotEmpty() -> RecentSearches(
-                    entries = history,
-                    bottomBarConnection = bottomBarConnection,
-                    onPick = { entry ->
-                        haptics.click()
-                        keyboard?.hide()
-                        setQuery(entry)
-                        SearchHistory.record(context, entry)
-                    },
-                    onRemove = { entry ->
-                        haptics.click()
-                        SearchHistory.remove(context, entry)
-                    },
-                    onClear = {
-                        haptics.confirm()
-                        SearchHistory.clear(context)
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-                query.isBlank() -> SearchMessage(
-                    icon = Icons.Outlined.Search,
-                    title = stringResource(R.string.placeholder_search_title),
-                    message = stringResource(R.string.placeholder_search_message)
-                )
-                current == null -> Spacer(modifier = Modifier.weight(1f))
-                current.isEmpty -> SearchMessage(
-                    icon = Icons.Outlined.SearchOff,
-                    title = stringResource(R.string.search_no_results, current.query.trim()),
-                    message = stringResource(R.string.search_no_results_hint)
-                )
-                current.count(filter) == 0 -> SearchMessage(
-                    icon = Icons.Outlined.SearchOff,
-                    title = stringResource(R.string.search_filter_empty_title),
-                    message = stringResource(R.string.search_filter_empty_message)
-                )
-                else -> Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    val currentTrackId = PlayerController.currentTrack?.id
-                    val artistImages = ArtistImageStore.images
-                    val terms = current.terms
-                    val filtered = filter != SearchFilter.ALL
-                    fun shows(section: SearchFilter) = filter == SearchFilter.ALL || filter == section
-                    LazyColumn(
-                        state = listState,
+        GlassTopBarScaffold(
+            modifier = Modifier
+                .fillMaxSize()
+                .glassSource(glassLayer, GlassPreferences.SURFACE_DIALOGS),
+            topBar = {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    Column(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .let { if (bottomBarConnection != null) it.nestedScroll(bottomBarConnection) else it },
-                        contentPadding = PaddingValues(top = 8.dp, bottom = bottomInset + 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .widthIn(max = 900.dp)
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp)
                     ) {
-                        if (shows(SearchFilter.ARTISTS)) {
-                            resultSection(
-                                key = "artists",
-                                titleRes = R.string.library_category_artists,
-                                entries = current.artists,
-                                limit = if (filtered) Int.MAX_VALUE else ARTIST_PREVIEW,
-                                expanded = showAllArtists,
-                                onToggle = { showAllArtists = !showAllArtists },
-                                entryKey = { "artist_" + it.key }
-                            ) { artist ->
-                                SearchResultRow(
-                                    title = artist.name,
-                                    subtitle = pluralStringResource(R.plurals.library_song_count, artist.tracks.size, artist.tracks.size),
-                                    terms = terms,
-                                    highlightSubtitle = false,
-                                    art = artist.artTrack,
-                                    artistImage = artistImages[artist.key],
-                                    icon = Icons.Filled.Mic,
-                                    playing = currentTrackId != null && artist.tracks.any { it.id == currentTrackId },
-                                    onClick = {
-                                        saveQuery()
-                                        keyboard?.hide()
-                                        onArtistClick(artist.key, false)
+                        Text(
+                            text = stringResource(R.string.nav_search),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface,
+                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 16.dp)
+                        )
+                        TextField(
+                            value = field,
+                            onValueChange = { field = it },
+                            singleLine = true,
+                            placeholder = { Text(text = stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            leadingIcon = { KateIcon(imageVector = Icons.Outlined.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (query.isNotEmpty()) {
+                                    KateIconButton(onClick = { field = TextFieldValue() }) {
+                                        KateIcon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.search_clear))
                                     }
-                                )
-                            }
-                        }
-                        if (shows(SearchFilter.ALBUMS)) {
-                            resultSection(
-                                key = "albums",
-                                titleRes = R.string.library_category_albums,
-                                entries = current.albums,
-                                limit = if (filtered) Int.MAX_VALUE else ALBUM_PREVIEW,
-                                expanded = showAllAlbums,
-                                onToggle = { showAllAlbums = !showAllAlbums },
-                                entryKey = { "album_" + it.key }
-                            ) { album ->
-                                SearchResultRow(
-                                    title = album.title.ifBlank { stringResource(R.string.player_unknown_album) },
-                                    subtitle = album.artist?.ifBlank { stringResource(R.string.player_unknown_artist) }
-                                        ?: stringResource(R.string.library_various_artists),
-                                    terms = terms,
-                                    highlightSubtitle = true,
-                                    art = album.artTrack,
-                                    artistImage = null,
-                                    icon = Icons.Filled.Album,
-                                    playing = currentTrackId != null && album.tracks.any { it.id == currentTrackId },
-                                    onClick = {
-                                        saveQuery()
-                                        keyboard?.hide()
-                                        onAlbumClick(album.key)
-                                    }
-                                )
-                            }
-                        }
-                        if (shows(SearchFilter.SONGS)) {
-                            resultSection(
-                                key = "songs",
-                                titleRes = R.string.library_category_songs,
-                                entries = current.songs,
-                                limit = if (filtered) Int.MAX_VALUE else SONG_PREVIEW,
-                                expanded = showAllSongs,
-                                onToggle = { showAllSongs = !showAllSongs },
-                                entryKey = { "song_" + it.id }
-                            ) { track ->
-                                SearchResultRow(
-                                    title = track.title,
-                                    subtitle = listOf(
-                                        track.artist.ifBlank { stringResource(R.string.player_unknown_artist) },
-                                        track.album.ifBlank { stringResource(R.string.player_unknown_album) }
-                                    ).joinToString(" • "),
-                                    terms = terms,
-                                    highlightSubtitle = true,
-                                    art = track,
-                                    artistImage = null,
-                                    icon = Icons.Filled.MusicNote,
-                                    playing = track.id == currentTrackId,
-                                    selected = selectedIds?.contains(track.id) == true,
-                                    onLongClick = {
-                                        haptics.longPress()
-                                        keyboard?.hide()
-                                        selectedIds = (selectedIds ?: emptySet()) + track.id
-                                    },
-                                    onClick = {
-                                        if (selectedIds != null) {
-                                            haptics.tick()
-                                            selectedIds = selectedIds.toggled(track.id)
-                                        } else {
-                                            saveQuery()
-                                            keyboard?.hide()
-                                            onTrackClick(current.songs, track)
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                        if (shows(SearchFilter.PLAYLISTS)) {
-                            resultSection(
-                                key = "playlists",
-                                titleRes = R.string.library_category_playlists,
-                                entries = current.playlists,
-                                limit = if (filtered) Int.MAX_VALUE else PLAYLIST_PREVIEW,
-                                expanded = showAllPlaylists,
-                                onToggle = { showAllPlaylists = !showAllPlaylists },
-                                entryKey = { "playlist_" + it.playlist.id }
-                            ) { hit ->
-                                SearchResultRow(
-                                    title = hit.playlist.name,
-                                    subtitle = pluralStringResource(R.plurals.library_song_count, hit.tracks.size, hit.tracks.size),
-                                    terms = terms,
-                                    highlightSubtitle = false,
-                                    art = hit.artTrack,
-                                    artistImage = null,
-                                    icon = Icons.AutoMirrored.Filled.QueueMusic,
-                                    playing = currentTrackId != null && hit.tracks.any { it.id == currentTrackId },
-                                    onClick = {
-                                        saveQuery()
-                                        keyboard?.hide()
-                                        onPlaylistClick(hit.playlist.id)
-                                    }
-                                )
-                            }
-                        }
-                        if (shows(SearchFilter.GENRES)) {
-                            resultSection(
-                                key = "genres",
-                                titleRes = R.string.library_category_genres,
-                                entries = current.genres,
-                                limit = if (filtered) Int.MAX_VALUE else GENRE_PREVIEW,
-                                expanded = showAllGenres,
-                                onToggle = { showAllGenres = !showAllGenres },
-                                entryKey = { "genre_" + it.key }
-                            ) { genre ->
-                                SearchResultRow(
-                                    title = genre.name,
-                                    subtitle = pluralStringResource(R.plurals.library_song_count, genre.tracks.size, genre.tracks.size),
-                                    terms = terms,
-                                    highlightSubtitle = false,
-                                    art = genre.artTrack,
-                                    artistImage = null,
-                                    icon = Icons.Filled.Category,
-                                    playing = currentTrackId != null && genre.tracks.any { it.id == currentTrackId },
-                                    onClick = {
-                                        saveQuery()
-                                        keyboard?.hide()
-                                        onGenreClick(genre.key)
-                                    }
-                                )
-                            }
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = {
+                                saveQuery()
+                                keyboard?.hide()
+                            }),
+                            shape = RoundedCornerShape(28.dp),
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = colors.cardBackground,
+                                unfocusedContainerColor = colors.cardBackground,
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                                focusedTextColor = colors.onSurface,
+                                unfocusedTextColor = colors.onSurface,
+                                cursorColor = colors.primary,
+                                focusedLeadingIconColor = colors.primary,
+                                unfocusedLeadingIconColor = colors.secondaryText,
+                                focusedTrailingIconColor = colors.secondaryText,
+                                unfocusedTrailingIconColor = colors.secondaryText,
+                                focusedPlaceholderColor = colors.secondaryText,
+                                unfocusedPlaceholderColor = colors.secondaryText
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                        )
+                        if (query.isNotBlank()) {
+                            FilterChips(
+                                results = results,
+                                selected = filter,
+                                onSelect = {
+                                    haptics.click()
+                                    filterKey = it.key
+                                }
+                            )
                         }
                     }
-                    VerticalScrollbar(state = listState, thumbColor = colors.primary)
+                }
+            }
+        ) { top ->
+            Column(modifier = Modifier.fillMaxSize()) {
+                val current = results
+                when {
+                    query.isBlank() && history.isNotEmpty() -> RecentSearches(
+                        entries = history,
+                        bottomBarConnection = bottomBarConnection,
+                        onPick = { entry ->
+                            haptics.click()
+                            keyboard?.hide()
+                            setQuery(entry)
+                            SearchHistory.record(context, entry)
+                        },
+                        onRemove = { entry ->
+                            haptics.click()
+                            SearchHistory.remove(context, entry)
+                        },
+                        onClear = {
+                            haptics.confirm()
+                            SearchHistory.clear(context)
+                        },
+                        topPadding = top,
+                        modifier = Modifier.weight(1f)
+                    )
+                    query.isBlank() -> SearchMessage(
+                        icon = Icons.Outlined.Search,
+                        title = stringResource(R.string.placeholder_search_title),
+                        message = stringResource(R.string.placeholder_search_message),
+                        topPadding = top
+                    )
+                    current == null -> Spacer(modifier = Modifier.weight(1f))
+                    current.isEmpty -> SearchMessage(
+                        icon = Icons.Outlined.SearchOff,
+                        title = stringResource(R.string.search_no_results, current.query.trim()),
+                        message = stringResource(R.string.search_no_results_hint),
+                        topPadding = top
+                    )
+                    current.count(filter) == 0 -> SearchMessage(
+                        icon = Icons.Outlined.SearchOff,
+                        title = stringResource(R.string.search_filter_empty_title),
+                        message = stringResource(R.string.search_filter_empty_message),
+                        topPadding = top
+                    )
+                    else -> Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        val currentTrackId = PlayerController.currentTrack?.id
+                        val artistImages = ArtistImageStore.images
+                        val terms = current.terms
+                        val filtered = filter != SearchFilter.ALL
+                        fun shows(section: SearchFilter) = filter == SearchFilter.ALL || filter == section
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .let { if (bottomBarConnection != null) it.nestedScroll(bottomBarConnection) else it },
+                            contentPadding = PaddingValues(top = top, bottom = bottomInset + 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            if (shows(SearchFilter.ARTISTS)) {
+                                resultSection(
+                                    key = "artists",
+                                    titleRes = R.string.library_category_artists,
+                                    entries = current.artists,
+                                    limit = if (filtered) Int.MAX_VALUE else ARTIST_PREVIEW,
+                                    expanded = showAllArtists,
+                                    onToggle = { showAllArtists = !showAllArtists },
+                                    entryKey = { "artist_" + it.key }
+                                ) { artist ->
+                                    SearchResultRow(
+                                        title = artist.name,
+                                        subtitle = pluralStringResource(R.plurals.library_song_count, artist.tracks.size, artist.tracks.size),
+                                        terms = terms,
+                                        highlightSubtitle = false,
+                                        art = artist.artTrack,
+                                        artistImage = artistImages[artist.key],
+                                        icon = Icons.Filled.Mic,
+                                        playing = currentTrackId != null && artist.tracks.any { it.id == currentTrackId },
+                                        onClick = {
+                                            saveQuery()
+                                            keyboard?.hide()
+                                            onArtistClick(artist.key, false)
+                                        }
+                                    )
+                                }
+                            }
+                            if (shows(SearchFilter.ALBUMS)) {
+                                resultSection(
+                                    key = "albums",
+                                    titleRes = R.string.library_category_albums,
+                                    entries = current.albums,
+                                    limit = if (filtered) Int.MAX_VALUE else ALBUM_PREVIEW,
+                                    expanded = showAllAlbums,
+                                    onToggle = { showAllAlbums = !showAllAlbums },
+                                    entryKey = { "album_" + it.key }
+                                ) { album ->
+                                    SearchResultRow(
+                                        title = album.title.ifBlank { stringResource(R.string.player_unknown_album) },
+                                        subtitle = album.artist?.ifBlank { stringResource(R.string.player_unknown_artist) }
+                                            ?: stringResource(R.string.library_various_artists),
+                                        terms = terms,
+                                        highlightSubtitle = true,
+                                        art = album.artTrack,
+                                        artistImage = null,
+                                        icon = Icons.Filled.Album,
+                                        playing = currentTrackId != null && album.tracks.any { it.id == currentTrackId },
+                                        onClick = {
+                                            saveQuery()
+                                            keyboard?.hide()
+                                            onAlbumClick(album.key)
+                                        }
+                                    )
+                                }
+                            }
+                            if (shows(SearchFilter.SONGS)) {
+                                resultSection(
+                                    key = "songs",
+                                    titleRes = R.string.library_category_songs,
+                                    entries = current.songs,
+                                    limit = if (filtered) Int.MAX_VALUE else SONG_PREVIEW,
+                                    expanded = showAllSongs,
+                                    onToggle = { showAllSongs = !showAllSongs },
+                                    entryKey = { "song_" + it.id }
+                                ) { track ->
+                                    SearchResultRow(
+                                        title = track.title,
+                                        subtitle = listOf(
+                                            track.artist.ifBlank { stringResource(R.string.player_unknown_artist) },
+                                            track.album.ifBlank { stringResource(R.string.player_unknown_album) }
+                                        ).joinToString(" • "),
+                                        terms = terms,
+                                        highlightSubtitle = true,
+                                        art = track,
+                                        artistImage = null,
+                                        icon = Icons.Filled.MusicNote,
+                                        playing = track.id == currentTrackId,
+                                        selected = selectedIds?.contains(track.id) == true,
+                                        onLongClick = {
+                                            haptics.longPress()
+                                            keyboard?.hide()
+                                            selectedIds = (selectedIds ?: emptySet()) + track.id
+                                        },
+                                        onClick = {
+                                            if (selectedIds != null) {
+                                                haptics.tick()
+                                                selectedIds = selectedIds.toggled(track.id)
+                                            } else {
+                                                saveQuery()
+                                                keyboard?.hide()
+                                                onTrackClick(current.songs, track)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                            if (shows(SearchFilter.PLAYLISTS)) {
+                                resultSection(
+                                    key = "playlists",
+                                    titleRes = R.string.library_category_playlists,
+                                    entries = current.playlists,
+                                    limit = if (filtered) Int.MAX_VALUE else PLAYLIST_PREVIEW,
+                                    expanded = showAllPlaylists,
+                                    onToggle = { showAllPlaylists = !showAllPlaylists },
+                                    entryKey = { "playlist_" + it.playlist.id }
+                                ) { hit ->
+                                    SearchResultRow(
+                                        title = hit.playlist.name,
+                                        subtitle = pluralStringResource(R.plurals.library_song_count, hit.tracks.size, hit.tracks.size),
+                                        terms = terms,
+                                        highlightSubtitle = false,
+                                        art = hit.artTrack,
+                                        artistImage = null,
+                                        icon = Icons.AutoMirrored.Filled.QueueMusic,
+                                        playing = currentTrackId != null && hit.tracks.any { it.id == currentTrackId },
+                                        onClick = {
+                                            saveQuery()
+                                            keyboard?.hide()
+                                            onPlaylistClick(hit.playlist.id)
+                                        }
+                                    )
+                                }
+                            }
+                            if (shows(SearchFilter.GENRES)) {
+                                resultSection(
+                                    key = "genres",
+                                    titleRes = R.string.library_category_genres,
+                                    entries = current.genres,
+                                    limit = if (filtered) Int.MAX_VALUE else GENRE_PREVIEW,
+                                    expanded = showAllGenres,
+                                    onToggle = { showAllGenres = !showAllGenres },
+                                    entryKey = { "genre_" + it.key }
+                                ) { genre ->
+                                    SearchResultRow(
+                                        title = genre.name,
+                                        subtitle = pluralStringResource(R.plurals.library_song_count, genre.tracks.size, genre.tracks.size),
+                                        terms = terms,
+                                        highlightSubtitle = false,
+                                        art = genre.artTrack,
+                                        artistImage = null,
+                                        icon = Icons.Filled.Category,
+                                        playing = currentTrackId != null && genre.tracks.any { it.id == currentTrackId },
+                                        onClick = {
+                                            saveQuery()
+                                            keyboard?.hide()
+                                            onGenreClick(genre.key)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        VerticalScrollbar(state = listState, thumbColor = colors.primary)
+                    }
                 }
             }
         }
-        SelectionOverlay(
-            selectedCount = selectedIds?.size,
-            resolveTracks = {
-                val ids = selectedIds.orEmpty()
-                LibraryStore.tracks.filter { it.id in ids }
-            },
-            onSelectAll = { selectedIds = selectedIds.orEmpty() + results?.songs.orEmpty().map { it.id } },
-            onClose = { selectedIds = null }
-        )
+        ProvideGlassContent(glassLayer) {
+            SelectionOverlay(
+                selectedCount = selectedIds?.size,
+                resolveTracks = {
+                    val ids = selectedIds.orEmpty()
+                    LibraryStore.tracks.filter { it.id in ids }
+                },
+                onSelectAll = { selectedIds = selectedIds.orEmpty() + results?.songs.orEmpty().map { it.id } },
+                onClose = { selectedIds = null }
+            )
+        }
     }
 }
 
@@ -647,6 +669,7 @@ private fun RecentSearches(
     onPick: (String) -> Unit,
     onRemove: (String) -> Unit,
     onClear: () -> Unit,
+    topPadding: Dp,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalClintColors.current
@@ -655,7 +678,7 @@ private fun RecentSearches(
         modifier = modifier
             .fillMaxWidth()
             .let { if (bottomBarConnection != null) it.nestedScroll(bottomBarConnection) else it },
-        contentPadding = PaddingValues(top = 12.dp, bottom = bottomInset + 24.dp),
+        contentPadding = PaddingValues(top = topPadding + 4.dp, bottom = bottomInset + 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item(key = "recent_header") {
@@ -846,12 +869,12 @@ private fun SearchResultRow(
 }
 
 @Composable
-private fun SearchMessage(icon: ImageVector, title: String, message: String) {
+private fun SearchMessage(icon: ImageVector, title: String, message: String, topPadding: Dp) {
     val colors = LocalClintColors.current
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(bottom = LocalBottomContentPadding.current)
+            .padding(top = topPadding, bottom = LocalBottomContentPadding.current)
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

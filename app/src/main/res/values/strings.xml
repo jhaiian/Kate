@@ -1824,6 +1824,7 @@
         <item>resume, autoplay, continue</item>
         <item>vinyl, cassette, record, turntable, layout</item>
         <item>battery, power, saver</item>
+        <item>glass, liquid, blur, frosted, glossy, translucent, transparent, refraction, acrylic, top bar, header</item>
     </string-array>
     <string name="player_background_image">Image</string>
     <string name="title_weight_default">Layout default</string>
@@ -2183,4 +2184,55 @@
     <string name="setup_feature_sound_title">Sounds great</string>
     <string name="setup_feature_lyrics_title">Sings along</string>
     <string name="setup_feature_style_title">Looks like you</string>
+    <string name="glass_title">Liquid glass</string>
+    <string name="glass_summary_off">Off</string>
+    <string name="glass_reset_message">Level, finish, surfaces, glow, and power saving go back to their original settings.</string>
+    <string name="glass_enable_title">Use liquid glass</string>
+    <string name="glass_enable_summary">Turn bars, panels, and cards into see-through glass that blurs what\'s behind them</string>
+    <string name="glass_section_level">Level</string>
+    <string name="glass_level_frosted">Frosted</string>
+    <string name="glass_level_glossy">Glossy</string>
+    <string name="glass_level_liquid">Liquid</string>
+    <string name="glass_level_frosted_summary">Soft blur with a tinted fill and a thin edge.</string>
+    <string name="glass_level_glossy_summary">Adds a light-catching edge and richer color from what\'s behind.</string>
+    <string name="glass_level_liquid_summary">Adds lens refraction that bends what\'s behind the glass near its edges.</string>
+    <string name="glass_level_liquid_unsupported">Liquid needs Android 13 or newer.</string>
+    <string name="glass_section_finish">Finish</string>
+    <string name="glass_blur_title">Blur</string>
+    <string name="glass_tint_title">Tint</string>
+    <string name="glass_highlight_title">Edge highlight</string>
+    <string name="glass_shadow_title">Shadow</string>
+    <string name="glass_refraction_title">Refraction</string>
+    <string name="glass_depth_title">Depth</string>
+    <string name="glass_depth_summary">Bend the edges more than the middle, like a thick lens</string>
+    <string name="glass_fringe_title">Color fringe</string>
+    <string name="glass_fringe_summary">Split light into a faint rainbow at the edges</string>
+    <string name="glass_finish_hint">Tint sets how much of your theme color fills the glass. Lower values let more of the background through.</string>
+    <string name="glass_blur_unsupported">Live blur needs Android 12 or newer, so glass uses a frosted tint here.</string>
+    <string name="glass_section_surfaces">Where it shows</string>
+    <string name="glass_surface_navigation">Tab bar</string>
+    <string name="glass_surface_navigation_summary">The bottom bar, or the side rail on wide screens</string>
+    <string name="glass_surface_top_bars">Top bars</string>
+    <string name="glass_surface_top_bars_summary">Page headers, with the list scrolling underneath</string>
+    <string name="glass_surface_mini_player">Mini player</string>
+    <string name="glass_surface_mini_player_summary">The bar above the navigation that shows what\'s playing</string>
+    <string name="glass_surface_dialogs">Dialogs and menus</string>
+    <string name="glass_surface_dialogs_summary">Pop-ups, sheets, menus, and the selection bar</string>
+    <string name="glass_surface_player_controls">Player controls</string>
+    <string name="glass_surface_player_controls_summary">Bars, buttons, and chips in the full player and lyrics</string>
+    <string name="glass_surface_artwork">Album art</string>
+    <string name="glass_surface_artwork_summary">A glass sheen over the cover in the full player and lyrics</string>
+    <string name="glass_surface_list_cards">Library cards</string>
+    <string name="glass_surface_list_cards_summary">Section cards in Library and Stats</string>
+    <string name="glass_surface_settings_cards">Settings cards</string>
+    <string name="glass_surface_settings_cards_summary">The cards on settings pages like this one</string>
+    <string name="glass_section_background">Background</string>
+    <string name="glass_ambient_title">Ambient glow</string>
+    <string name="glass_ambient_summary">Soft color from your accent and album art behind everything, so the glass has something to show</string>
+    <string name="glass_ambient_strength_title">Glow strength</string>
+    <string name="glass_ambient_image_hint">Your app background image is showing, so the glow stays hidden.</string>
+    <string name="glass_section_power">Power</string>
+    <string name="glass_saver_title">Save power</string>
+    <string name="glass_saver_summary">Use a frosted tint instead of live blur in Battery Saver, with animations off, or on low-memory phones</string>
+    <string name="glass_saver_active">Saving power right now, so glass uses a frosted tint.</string>
 </resources>

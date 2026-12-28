@@ -1,7 +1,6 @@
 package com.jhaiian.kate.ui.settings
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +35,8 @@ import com.jhaiian.kate.ui.components.DocumentViewer
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.KateDialogActions
 import com.jhaiian.kate.ui.components.KateTextButton
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import com.jhaiian.kate.update.UpdateChecker
 
@@ -55,8 +55,7 @@ fun UpdateSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     Column(
                         modifier = Modifier
                             .padding(horizontal = 20.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(colors.cardBackground)
+                            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                     ) {
                         SettingsSwitchRow(
                             icon = Icons.Outlined.Refresh,
@@ -98,8 +97,7 @@ fun UpdateSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     Column(
                         modifier = Modifier
                             .padding(horizontal = 20.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(colors.cardBackground)
+                            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                     ) {
                         SettingsSwitchRow(
                             icon = Icons.Outlined.Science,
@@ -120,8 +118,7 @@ fun UpdateSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
                     .widthIn(max = 480.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(colors.cardBackground)
+                    .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                     .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
             ) {
                 Text(

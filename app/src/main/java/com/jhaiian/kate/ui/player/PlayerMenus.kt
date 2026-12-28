@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.player
 
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.tags.TagEditorRequest
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Edit
@@ -80,6 +81,7 @@ import com.jhaiian.kate.playback.PlayerController
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.settings.RowDivider
 import com.jhaiian.kate.ui.settings.equalizerStatus
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import com.jhaiian.kate.ui.theme.LocalLookAndFeel
 import com.jhaiian.kate.ui.theme.VisualizerPreferences
@@ -117,8 +119,7 @@ internal fun PlayerOptionsMenu(
             modifier = Modifier
                 .padding(horizontal = 32.dp)
                 .widthIn(max = 360.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(20.dp), colors.cardBackground)
                 .padding(vertical = 8.dp)
         ) {
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
@@ -306,8 +307,7 @@ private fun PlayerDialogFrame(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 420.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(28.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(28.dp))
                 .padding(bottom = 10.dp)
         ) {

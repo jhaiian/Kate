@@ -1,9 +1,9 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.player.VisualizerFocus
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.outlined.Fullscreen
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,12 +28,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.jhaiian.kate.R
 import com.jhaiian.kate.ui.player.AudioVisualizer
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import com.jhaiian.kate.ui.theme.LookAndFeelSettings
 import com.jhaiian.kate.ui.theme.VisualizerPreferences
@@ -112,8 +112,7 @@ fun VisualizerScreen(
                 .padding(horizontal = 20.dp)
                 .fillMaxWidth()
                 .height(150.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(24.dp), colors.cardBackground)
         ) {
             if (settings.visualizerStyle == VisualizerPreferences.STYLE_OFF) {
                 Text(

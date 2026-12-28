@@ -2,6 +2,14 @@ package com.jhaiian.kate.ui.library
 
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateActionButton
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.components.GlassBarShape
+import com.jhaiian.kate.ui.components.ProvideGlassContent
+import com.jhaiian.kate.ui.components.glassFloating
+import com.jhaiian.kate.ui.components.glassSource
+import com.jhaiian.kate.ui.components.rememberGlass
+import com.jhaiian.kate.ui.theme.kateNavBarColor
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.jhaiian.kate.ui.components.pressIndication
 import com.jhaiian.kate.ui.components.katePressable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -123,6 +131,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import com.jhaiian.kate.data.LibraryPreferences
 import com.jhaiian.kate.data.LibraryViewMode
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import kotlin.math.roundToInt
 import com.jhaiian.kate.data.ArtistImage
 import com.jhaiian.kate.data.ArtistImageSource
@@ -531,6 +540,7 @@ fun PlaylistDetailScreen(
     var topBarHeight by remember { mutableIntStateOf(0) }
     val parallax = rememberHeaderParallax(listState) { topBarHeight }
     val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex >= CollapsedBarItemIndex } }
+    val glassLayer = rememberLayerBackdrop()
     val exportedMessage = stringResource(R.string.playlist_exported)
     val exportFailedMessage = stringResource(R.string.playlist_export_failed)
     val exportLauncher = rememberLauncherForActivityResult(
@@ -578,6 +588,7 @@ fun PlaylistDetailScreen(
                 canRemove = { true },
                 modifier = Modifier
                     .fillMaxSize()
+                    .glassSource(glassLayer, GlassPreferences.SURFACE_TOP_BARS)
                     .let { if (bottomBarConnection != null) it.nestedScroll(bottomBarConnection) else it },
                 listState = listState,
                 contentPadding = PaddingValues(bottom = bottomInset),
@@ -662,13 +673,15 @@ fun PlaylistDetailScreen(
                 .padding(end = 20.dp, bottom = bottomInset + 16.dp),
             onClick = { scope.launch { listState.animateScrollToItem(maxOf(0, playlistJumpIndex - 2)) } }
         )
-        CollapsedDetailBar(visible = collapsed, title = playlist.name, onBack = onBack) {
-            KateIconButton(onClick = { showMenu = true }) {
-                KateIcon(
-                    imageVector = Icons.Filled.MoreVert,
-                    contentDescription = stringResource(R.string.library_menu),
-                    tint = colors.primary
-                )
+        ProvideGlassContent(glassLayer) {
+            CollapsedDetailBar(visible = collapsed, title = playlist.name, onBack = onBack) {
+                KateIconButton(onClick = { showMenu = true }) {
+                    KateIcon(
+                        imageVector = Icons.Filled.MoreVert,
+                        contentDescription = stringResource(R.string.library_menu),
+                        tint = colors.primary
+                    )
+                }
             }
         }
         PlaylistMenu(
@@ -891,8 +904,7 @@ private fun SmartPlaylistMenu(
             modifier = Modifier
                 .padding(horizontal = 32.dp)
                 .widthIn(max = 340.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(20.dp), colors.cardBackground)
                 .padding(vertical = 8.dp)
         ) {
             Text(
@@ -934,8 +946,7 @@ private fun PlaylistMenu(
             modifier = Modifier
                 .padding(horizontal = 32.dp)
                 .widthIn(max = 340.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(20.dp), colors.cardBackground)
                 .padding(vertical = 8.dp)
         ) {
             Text(
@@ -1017,6 +1028,7 @@ private fun BoxScope.CollapsedDetailBar(
     actions: @Composable RowScope.() -> Unit
 ) {
     val colors = LocalClintColors.current
+    val glass = rememberGlass(GlassPreferences.SURFACE_TOP_BARS)
     AnimatedVisibility(
         visible = visible && title != null,
         enter = fadeIn(tween(durationMillis = 180)) + slideInVertically(tween(durationMillis = 220)) { -it / 3 },
@@ -1029,8 +1041,13 @@ private fun BoxScope.CollapsedDetailBar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(6.dp)
-                .background(colors.cardBackground)
+                .then(
+                    if (glass != null) {
+                        Modifier.glassFloating(glass, GlassBarShape, kateNavBarColor())
+                    } else {
+                        Modifier.shadow(6.dp).background(colors.cardBackground)
+                    }
+                )
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(horizontal = 12.dp, vertical = 4.dp)
         ) {
@@ -1073,6 +1090,7 @@ private fun DetailScaffold(
     var topBarHeight by remember { mutableIntStateOf(0) }
     val parallax = rememberHeaderParallax(listState) { topBarHeight }
     val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex >= CollapsedBarItemIndex } }
+    val glassLayer = rememberLayerBackdrop()
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1083,6 +1101,7 @@ private fun DetailScaffold(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
+                    .glassSource(glassLayer, GlassPreferences.SURFACE_TOP_BARS, GlassPreferences.SURFACE_DIALOGS)
                     .let { if (bottomBarConnection != null) it.nestedScroll(bottomBarConnection) else it },
                 contentPadding = PaddingValues(bottom = bottomInset),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -1126,8 +1145,10 @@ private fun DetailScaffold(
                 .padding(end = 20.dp, bottom = bottomInset + 16.dp),
             onClick = { scope.launch { listState.animateScrollToItem(maxOf(0, jumpIndex - 2)) } }
         )
-        CollapsedDetailBar(visible = collapsed, title = title, onBack = onBack, actions = actions)
-        overlay()
+        ProvideGlassContent(glassLayer) {
+            CollapsedDetailBar(visible = collapsed, title = title, onBack = onBack, actions = actions)
+            overlay()
+        }
     }
 }
 
@@ -1506,6 +1527,7 @@ private fun MorphDetailScaffold(
             index > 0 || (collapseAtPx > 0 && offset >= collapseAtPx)
         }
     }
+    val glassLayer = rememberLayerBackdrop()
     val headerContent: @Composable (Boolean) -> Unit = { interactive ->
         Column(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -1580,6 +1602,7 @@ private fun MorphDetailScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .glassSource(glassLayer, GlassPreferences.SURFACE_TOP_BARS, GlassPreferences.SURFACE_DIALOGS)
                     .graphicsLayer { alpha = if (morph.session != null) 0f else 1f }
             ) {
                 if (geometry.isGrid) {
@@ -1705,8 +1728,10 @@ private fun MorphDetailScaffold(
                 }
             }
         )
-        CollapsedDetailBar(visible = collapsed && !morphing, title = title, onBack = onBack, actions = actions)
-        overlay(morph)
+        ProvideGlassContent(glassLayer) {
+            CollapsedDetailBar(visible = collapsed && !morphing, title = title, onBack = onBack, actions = actions)
+            overlay(morph)
+        }
     }
 }
 
@@ -1747,8 +1772,7 @@ private fun ArtistImageMenu(
             modifier = Modifier
                 .padding(horizontal = 32.dp)
                 .widthIn(max = 340.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(20.dp), colors.cardBackground)
                 .padding(vertical = 8.dp)
         ) {
             Text(

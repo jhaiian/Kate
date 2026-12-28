@@ -5,12 +5,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import com.jhaiian.kate.ui.components.DialogButtonRole
 import com.jhaiian.kate.ui.components.KateSlider
 import com.jhaiian.kate.ui.components.KateWindowDialog
@@ -44,10 +42,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jhaiian.kate.R
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.theme.BackgroundStore
 import com.jhaiian.kate.ui.theme.DisplayPreferences
 import com.jhaiian.kate.ui.theme.FontStore
 import com.jhaiian.kate.ui.theme.FontStyleOptions
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import com.jhaiian.kate.ui.theme.LyricsWordStyleOptions
 import com.jhaiian.kate.ui.theme.LookAndFeelSettings
@@ -348,8 +348,7 @@ internal fun ConfirmDialog(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 480.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Text(

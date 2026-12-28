@@ -1,7 +1,6 @@
 package com.jhaiian.kate.ui.settings
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -33,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,8 +48,10 @@ import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateIconButton
 import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.buttonTint
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.player.PlayerActions
 import com.jhaiian.kate.ui.theme.ClintSwitch
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import com.jhaiian.kate.ui.theme.LookAndFeelSettings
 import com.jhaiian.kate.ui.theme.LyricsPreferences
@@ -193,8 +193,7 @@ private fun QuickActionsDialog(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 480.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Text(
@@ -296,8 +295,7 @@ internal fun InfoFieldsRow(settings: LookAndFeelSettings, onSettingsChange: (Loo
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 420.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
                 .padding(vertical = 8.dp)
         ) {

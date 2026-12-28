@@ -68,11 +68,14 @@ import com.jhaiian.kate.data.Track
 import com.jhaiian.kate.playback.PlayerController
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
 import com.jhaiian.kate.ui.components.LocalKateHaptics
+import com.jhaiian.kate.ui.components.glassFloating
+import com.jhaiian.kate.ui.components.rememberGlass
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 
 private const val SelectionTintAlpha = 0.2f
 private val SelectionStroke = 2.dp
-private val SelectionBarCorner = 24.dp
+private val SelectionBarShape = RoundedCornerShape(24.dp)
 
 internal fun Set<String>?.toggled(id: String): Set<String>? {
     val current = this ?: emptySet()
@@ -104,6 +107,7 @@ internal fun BoxScope.SelectionOverlay(
     val haptics = LocalKateHaptics.current
     val resources = context.resources
     val bottomInset = LocalBottomContentPadding.current
+    val glass = rememberGlass(GlassPreferences.SURFACE_DIALOGS)
     var addToPlaylistIds by remember { mutableStateOf<List<String>?>(null) }
     var lastCount by remember { mutableIntStateOf(0) }
     SideEffect { if (selectedCount != null) lastCount = selectedCount }
@@ -125,9 +129,16 @@ internal fun BoxScope.SelectionOverlay(
             modifier = Modifier
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
-                .shadow(12.dp, RoundedCornerShape(SelectionBarCorner))
-                .clip(RoundedCornerShape(SelectionBarCorner))
-                .background(colors.cardBackground)
+                .then(
+                    if (glass != null) {
+                        Modifier.glassFloating(glass, SelectionBarShape, colors.cardBackground)
+                    } else {
+                        Modifier
+                            .shadow(12.dp, SelectionBarShape)
+                            .background(colors.cardBackground, SelectionBarShape)
+                    }
+                )
+                .clip(SelectionBarShape)
                 .padding(vertical = 6.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {

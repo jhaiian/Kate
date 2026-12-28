@@ -101,7 +101,9 @@ import com.jhaiian.kate.data.WrappedAvailability
 import com.jhaiian.kate.data.wrappedAvailability
 import com.jhaiian.kate.data.Track
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.library.ArtThumb
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -224,8 +226,7 @@ private fun RangeSelector(selected: StatsRange, onSelect: (StatsRange) -> Unit, 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_LIST_CARDS, RoundedCornerShape(16.dp), colors.cardBackground)
             .padding(4.dp)
     ) {
         StatsRange.entries.forEach { range ->
@@ -524,8 +525,7 @@ private fun StatsCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_LIST_CARDS, RoundedCornerShape(24.dp), colors.cardBackground)
             .padding(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
@@ -840,8 +840,7 @@ private fun AlbumShelf(albums: List<RankedItem>, trackMap: Map<String, Track>, o
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_LIST_CARDS, RoundedCornerShape(24.dp), colors.cardBackground)
             .padding(vertical = 18.dp)
     ) {
         Text(

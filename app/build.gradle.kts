@@ -17,7 +17,7 @@ android {
     namespace = "com.jhaiian.kate"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
     ndkVersion = "28.2.13676358"
@@ -150,6 +150,7 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-compose:3.7.0")
     implementation("io.github.kyant0:taglib:1.0.6")
     implementation("com.materialkolor:material-color-utilities:6.1.0")
+    implementation("io.github.kyant0:backdrop:2.0.2")
     implementation("io.noties.markwon:core:4.6.2")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
 }

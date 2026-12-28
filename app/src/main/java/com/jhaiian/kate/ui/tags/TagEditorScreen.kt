@@ -85,6 +85,7 @@ import com.jhaiian.kate.data.TagMatch
 import com.jhaiian.kate.data.TagSnapshot
 import com.jhaiian.kate.data.Track
 import com.jhaiian.kate.ui.components.DialogButtonRole
+import com.jhaiian.kate.ui.components.GlassSceneBox
 import com.jhaiian.kate.ui.components.KateActionButton
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.KateDialogActions
@@ -93,6 +94,8 @@ import com.jhaiian.kate.ui.components.KateIconButton
 import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.components.buttonTint
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -262,14 +265,12 @@ private fun TagEditorContent(track: Track, position: Int, total: Int, onDone: ()
     }
     BackHandler(onBack = back)
 
-    Box(
+    GlassSceneBox(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
             .pointerInput(Unit) { detectTapGestures { } }
-            .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
@@ -691,8 +692,7 @@ private fun DiscardDialog(visible: Boolean, onDiscard: () -> Unit, onDismiss: ()
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 420.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Text(

@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.library
 
+import com.jhaiian.kate.ui.components.KateBottomSheet
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.jhaiian.kate.attempt
 import com.jhaiian.kate.ui.components.KateSheetWindowInsets
@@ -42,7 +43,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -117,10 +117,9 @@ fun FolderPickerDialog(
         }
     }
 
-    ModalBottomSheet(
+    KateBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = colors.cardBackground,
         contentWindowInsets = { KateSheetWindowInsets }
     ) {
         MatchAppSystemBars()

@@ -72,6 +72,7 @@ import com.jhaiian.kate.data.LyricsRepository
 import com.jhaiian.kate.data.LyricsTagWriter
 import com.jhaiian.kate.data.Track
 import com.jhaiian.kate.ui.components.DialogButtonRole
+import com.jhaiian.kate.ui.components.GlassSceneBox
 import com.jhaiian.kate.ui.components.KateActionButton
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.KateDialogActions
@@ -81,6 +82,8 @@ import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.components.buttonTint
 import com.jhaiian.kate.ui.components.kateChoice
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import kotlinx.coroutines.launch
 
@@ -205,14 +208,12 @@ private fun LrcLibSearchContent(track: Track, onPick: ((Lyrics) -> Unit)?, onClo
         }
     }
 
-    Box(
+    GlassSceneBox(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
             .pointerInput(Unit) { detectTapGestures { } }
-            .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 8.dp)
@@ -482,8 +483,7 @@ internal fun LrcLibConsentDialog(visible: Boolean, onConfirm: () -> Unit, onDism
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 480.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Text(

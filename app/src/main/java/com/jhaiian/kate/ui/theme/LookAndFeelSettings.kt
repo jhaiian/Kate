@@ -156,8 +156,39 @@ data class LookAndFeelSettings(
     val chipShape: String = ButtonStylePreferences.DEFAULT_CHIP_SHAPE,
     val chipSelected: String = ButtonStylePreferences.DEFAULT_CHIP_SELECTED,
     val switchStyle: String = ButtonStylePreferences.DEFAULT_SWITCH_STYLE,
-    val iconFamily: String = ButtonStylePreferences.DEFAULT_ICON_FAMILY
+    val iconFamily: String = ButtonStylePreferences.DEFAULT_ICON_FAMILY,
+    val glassEnabled: Boolean = GlassPreferences.DEFAULT_ENABLED,
+    val glassLevel: Int = GlassPreferences.DEFAULT_LEVEL,
+    val glassSurfaces: Set<String> = GlassPreferences.DEFAULT_SURFACES,
+    val glassBlur: Int = GlassPreferences.DEFAULT_BLUR,
+    val glassTint: Int = GlassPreferences.DEFAULT_TINT,
+    val glassHighlight: Int = GlassPreferences.DEFAULT_HIGHLIGHT,
+    val glassShadow: Int = GlassPreferences.DEFAULT_SHADOW,
+    val glassRefraction: Int = GlassPreferences.DEFAULT_REFRACTION,
+    val glassDepth: Boolean = GlassPreferences.DEFAULT_DEPTH,
+    val glassFringe: Boolean = GlassPreferences.DEFAULT_FRINGE,
+    val glassAmbient: Boolean = GlassPreferences.DEFAULT_AMBIENT,
+    val glassAmbientStrength: Int = GlassPreferences.DEFAULT_AMBIENT_STRENGTH,
+    val glassSaver: Boolean = GlassPreferences.DEFAULT_SAVER
 ) {
+    fun withDefaultGlass(): LookAndFeelSettings {
+        val defaults = LookAndFeelSettings()
+        return copy(
+            glassLevel = defaults.glassLevel,
+            glassSurfaces = defaults.glassSurfaces,
+            glassBlur = defaults.glassBlur,
+            glassTint = defaults.glassTint,
+            glassHighlight = defaults.glassHighlight,
+            glassShadow = defaults.glassShadow,
+            glassRefraction = defaults.glassRefraction,
+            glassDepth = defaults.glassDepth,
+            glassFringe = defaults.glassFringe,
+            glassAmbient = defaults.glassAmbient,
+            glassAmbientStrength = defaults.glassAmbientStrength,
+            glassSaver = defaults.glassSaver
+        )
+    }
+
     val buttonPreset: String
         get() = ButtonPresets.firstOrNull { it.matches(this) }?.key ?: ButtonStylePreferences.PRESET_CUSTOM
 
@@ -520,6 +551,22 @@ data class LookAndFeelSettings(
             switchStyle = switchStyle,
             iconFamily = iconFamily
         )
+        GlassPreferences.save(
+            context,
+            enabled = glassEnabled,
+            level = glassLevel,
+            surfaces = glassSurfaces,
+            blur = glassBlur,
+            tint = glassTint,
+            highlight = glassHighlight,
+            shadow = glassShadow,
+            refraction = glassRefraction,
+            depth = glassDepth,
+            fringe = glassFringe,
+            ambient = glassAmbient,
+            ambientStrength = glassAmbientStrength,
+            saver = glassSaver
+        )
     }
 
     companion object {
@@ -674,7 +721,20 @@ data class LookAndFeelSettings(
             chipShape = ButtonStylePreferences.getChipShape(context),
             chipSelected = ButtonStylePreferences.getChipSelected(context),
             switchStyle = ButtonStylePreferences.getSwitchStyle(context),
-            iconFamily = ButtonStylePreferences.getIconFamily(context)
+            iconFamily = ButtonStylePreferences.getIconFamily(context),
+            glassEnabled = GlassPreferences.getEnabled(context),
+            glassLevel = GlassPreferences.getLevel(context),
+            glassSurfaces = GlassPreferences.getSurfaces(context),
+            glassBlur = GlassPreferences.getBlur(context),
+            glassTint = GlassPreferences.getTint(context),
+            glassHighlight = GlassPreferences.getHighlight(context),
+            glassShadow = GlassPreferences.getShadow(context),
+            glassRefraction = GlassPreferences.getRefraction(context),
+            glassDepth = GlassPreferences.getDepth(context),
+            glassFringe = GlassPreferences.getFringe(context),
+            glassAmbient = GlassPreferences.getAmbient(context),
+            glassAmbientStrength = GlassPreferences.getAmbientStrength(context),
+            glassSaver = GlassPreferences.getSaver(context)
         )
     }
 }

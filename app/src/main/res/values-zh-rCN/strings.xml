@@ -1790,6 +1790,7 @@
         <item>继续, 恢复播放, 自动播放</item>
         <item>黑胶, 唱片, 磁带, 布局</item>
         <item>电池, 省电</item>
+        <item>玻璃, 液态, 毛玻璃, 磨砂, 模糊, 半透明, 透明, 折射, 光泽, 顶栏, 标题栏</item>
     </string-array>
     <string name="player_background_image">图片</string>
     <string name="title_weight_default">跟随布局默认</string>
@@ -2142,4 +2143,55 @@
     <string name="setup_feature_sound_title">音质出众</string>
     <string name="setup_feature_lyrics_title">伴您同唱</string>
     <string name="setup_feature_style_title">彰显您的个性</string>
+    <string name="glass_title">液态玻璃</string>
+    <string name="glass_summary_off">关闭</string>
+    <string name="glass_reset_message">级别、质感、显示位置、环境光晕和省电设置将恢复为初始状态。</string>
+    <string name="glass_enable_title">启用液态玻璃</string>
+    <string name="glass_enable_summary">将各种栏、面板和卡片变成通透的玻璃，并模糊其后方的内容</string>
+    <string name="glass_section_level">级别</string>
+    <string name="glass_level_frosted">磨砂</string>
+    <string name="glass_level_glossy">光泽</string>
+    <string name="glass_level_liquid">液态</string>
+    <string name="glass_level_frosted_summary">柔和模糊，搭配着色填充和细边框。</string>
+    <string name="glass_level_glossy_summary">增加可捕捉光线的边缘，让背后的色彩更鲜明。</string>
+    <string name="glass_level_liquid_summary">增加透镜折射，玻璃边缘会弯曲其后方的画面。</string>
+    <string name="glass_level_liquid_unsupported">“液态”需要 Android 13 或更高版本。</string>
+    <string name="glass_section_finish">质感</string>
+    <string name="glass_blur_title">模糊</string>
+    <string name="glass_tint_title">着色</string>
+    <string name="glass_highlight_title">边缘高光</string>
+    <string name="glass_shadow_title">阴影</string>
+    <string name="glass_refraction_title">折射</string>
+    <string name="glass_depth_title">立体感</string>
+    <string name="glass_depth_summary">边缘比中心弯曲得更明显，就像厚透镜一样</string>
+    <string name="glass_fringe_title">色散</string>
+    <string name="glass_fringe_summary">在边缘将光线分散成淡淡的彩虹</string>
+    <string name="glass_finish_hint">着色决定玻璃中填充多少主题色。数值越低，背景透出得越多。</string>
+    <string name="glass_blur_unsupported">实时模糊需要 Android 12 或更高版本，因此这里的玻璃改用磨砂着色。</string>
+    <string name="glass_section_surfaces">显示位置</string>
+    <string name="glass_surface_navigation">标签栏</string>
+    <string name="glass_surface_navigation_summary">底部栏，或宽屏上的侧边栏</string>
+    <string name="glass_surface_top_bars">顶栏</string>
+    <string name="glass_surface_top_bars_summary">页面标题栏，列表可从其下方滚过</string>
+    <string name="glass_surface_mini_player">迷你播放器</string>
+    <string name="glass_surface_mini_player_summary">导航栏上方显示正在播放内容的栏</string>
+    <string name="glass_surface_dialogs">对话框和菜单</string>
+    <string name="glass_surface_dialogs_summary">弹窗、底部面板、菜单和多选栏</string>
+    <string name="glass_surface_player_controls">播放器控件</string>
+    <string name="glass_surface_player_controls_summary">全屏播放器和歌词页中的栏、按钮和标签</string>
+    <string name="glass_surface_artwork">专辑封面</string>
+    <string name="glass_surface_artwork_summary">在全屏播放器和歌词页的封面上覆盖一层玻璃光泽</string>
+    <string name="glass_surface_list_cards">音乐库卡片</string>
+    <string name="glass_surface_list_cards_summary">“音乐库”和“统计”中的分区卡片</string>
+    <string name="glass_surface_settings_cards">设置卡片</string>
+    <string name="glass_surface_settings_cards_summary">设置页面中的卡片，比如这一页</string>
+    <string name="glass_section_background">背景</string>
+    <string name="glass_ambient_title">环境光晕</string>
+    <string name="glass_ambient_summary">在所有内容后方铺上来自强调色和专辑封面的柔和色彩，让玻璃有内容可透</string>
+    <string name="glass_ambient_strength_title">光晕强度</string>
+    <string name="glass_ambient_image_hint">正在显示应用背景图片，因此光晕已隐藏。</string>
+    <string name="glass_section_power">电量</string>
+    <string name="glass_saver_title">省电</string>
+    <string name="glass_saver_summary">在省电模式下、关闭动画时或低内存手机上，用磨砂着色代替实时模糊</string>
+    <string name="glass_saver_active">当前正在省电，因此玻璃使用磨砂着色。</string>
 </resources>

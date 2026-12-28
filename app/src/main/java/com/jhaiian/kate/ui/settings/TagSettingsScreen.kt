@@ -1,11 +1,13 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.ui.components.GlassTopBarScaffold
 import com.jhaiian.kate.attempt
 import com.jhaiian.kate.ui.components.KateChip
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.KateDialogActions
 import com.jhaiian.kate.ui.components.DialogButtonRole
 import com.jhaiian.kate.ui.components.KateTextButton
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.components.kateTileTint
 import com.jhaiian.kate.ui.components.kateIconTile
 import com.jhaiian.kate.ui.components.buttonTint
@@ -59,7 +61,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -73,6 +74,7 @@ import com.jhaiian.kate.R
 import com.jhaiian.kate.data.TagSettings
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 
 private enum class TagDialog { ARTIST_SEPARATOR, GENRE_SEPARATOR, UNSPLIT_NAME }
@@ -92,35 +94,34 @@ fun TagSettingsScreen(
     val resetMessage = stringResource(R.string.tags_reset_done)
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colors.background)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
-            ) {
-                KateIconButton(onClick = onBack) {
-                    KateIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back),
-                        tint = buttonTint(colors.onSurface)
+        GlassTopBarScaffold(
+            modifier = Modifier.fillMaxSize().background(colors.background),
+            topBar = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
+                ) {
+                    KateIconButton(onClick = onBack) {
+                        KateIcon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            tint = buttonTint(colors.onSurface)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.section_tags),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onSurface
                     )
                 }
-                Text(
-                    text = stringResource(R.string.section_tags),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface
-                )
             }
-
+        ) { top ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = LocalBottomContentPadding.current),
+                contentPadding = PaddingValues(top = top, bottom = LocalBottomContentPadding.current),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 item {
@@ -157,8 +158,7 @@ fun TagSettingsScreen(
                         Column(
                             modifier = Modifier
                                 .padding(horizontal = 20.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(colors.cardBackground)
+                                .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                         ) {
                             SettingsSwitchRow(
                                 icon = Icons.Outlined.Album,
@@ -227,8 +227,7 @@ private fun SeparatorCard(
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
             .padding(16.dp)
     ) {
         Text(
@@ -272,8 +271,7 @@ private fun UnsplitNamesCard(
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
     ) {
         Text(
             text = stringResource(R.string.unsplit_artists_summary),
@@ -406,8 +404,7 @@ private fun TagTextDialog(
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Text(

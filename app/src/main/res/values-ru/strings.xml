@@ -1892,6 +1892,7 @@
         <item>продолжить, возобновление, автозапуск, автовоспроизведение</item>
         <item>винил, пластинка, кассета, макет</item>
         <item>батарея, аккумулятор, энергосбережение</item>
+        <item>стекло, жидкое, liquid glass, размытие, матовое, полупрозрачный, прозрачный, преломление, глянец, верхняя панель, заголовок</item>
     </string-array>
     <string name="player_background_image">Изображение</string>
     <string name="title_weight_default">По умолчанию для макета</string>
@@ -2259,4 +2260,55 @@
     <string name="setup_feature_sound_title">Отличный звук</string>
     <string name="setup_feature_lyrics_title">Пойте вместе</string>
     <string name="setup_feature_style_title">Всё по-вашему</string>
+    <string name="glass_title">Жидкое стекло</string>
+    <string name="glass_summary_off">Выкл.</string>
+    <string name="glass_reset_message">Уровень, отделка, места показа, свечение и энергосбережение вернутся к исходным настройкам.</string>
+    <string name="glass_enable_title">Включить жидкое стекло</string>
+    <string name="glass_enable_summary">Превращает панели, плашки и карточки в полупрозрачное стекло, которое размывает всё, что под ним</string>
+    <string name="glass_section_level">Уровень</string>
+    <string name="glass_level_frosted">Матовое</string>
+    <string name="glass_level_glossy">Глянцевое</string>
+    <string name="glass_level_liquid">Жидкое</string>
+    <string name="glass_level_frosted_summary">Мягкое размытие с тонированной заливкой и тонкой кромкой.</string>
+    <string name="glass_level_glossy_summary">Добавляет кромку, которая ловит свет, и более насыщенные цвета фона.</string>
+    <string name="glass_level_liquid_summary">Добавляет линзовое преломление: у краёв стекло искривляет то, что под ним.</string>
+    <string name="glass_level_liquid_unsupported">Для уровня «Жидкое» нужен Android 13 или новее.</string>
+    <string name="glass_section_finish">Отделка</string>
+    <string name="glass_blur_title">Размытие</string>
+    <string name="glass_tint_title">Тонировка</string>
+    <string name="glass_highlight_title">Блик на кромке</string>
+    <string name="glass_shadow_title">Тень</string>
+    <string name="glass_refraction_title">Преломление</string>
+    <string name="glass_depth_title">Глубина</string>
+    <string name="glass_depth_summary">Искривлять края сильнее центра, как у толстой линзы</string>
+    <string name="glass_fringe_title">Цветная кайма</string>
+    <string name="glass_fringe_summary">Раскладывать свет в лёгкую радугу по краям</string>
+    <string name="glass_finish_hint">Тонировка определяет, сколько цвета темы заполняет стекло. Чем ниже значение, тем лучше виден фон.</string>
+    <string name="glass_blur_unsupported">Размытие в реальном времени доступно на Android 12 и новее, поэтому здесь стекло использует матовую тонировку.</string>
+    <string name="glass_section_surfaces">Где показывать</string>
+    <string name="glass_surface_navigation">Панель вкладок</string>
+    <string name="glass_surface_navigation_summary">Нижняя панель или боковая панель на широких экранах</string>
+    <string name="glass_surface_top_bars">Верхние панели</string>
+    <string name="glass_surface_top_bars_summary">Заголовки страниц, под которыми прокручивается список</string>
+    <string name="glass_surface_mini_player">Мини-плеер</string>
+    <string name="glass_surface_mini_player_summary">Панель над навигацией с текущим треком</string>
+    <string name="glass_surface_dialogs">Диалоги и меню</string>
+    <string name="glass_surface_dialogs_summary">Всплывающие окна, панели, меню и панель выбора</string>
+    <string name="glass_surface_player_controls">Управление плеером</string>
+    <string name="glass_surface_player_controls_summary">Панели, кнопки и метки в полноэкранном плеере и тексте песни</string>
+    <string name="glass_surface_artwork">Обложка альбома</string>
+    <string name="glass_surface_artwork_summary">Стеклянный блик поверх обложки в полноэкранном плеере и тексте песни</string>
+    <string name="glass_surface_list_cards">Карточки медиатеки</string>
+    <string name="glass_surface_list_cards_summary">Карточки разделов в «Медиатеке» и «Статистике»</string>
+    <string name="glass_surface_settings_cards">Карточки настроек</string>
+    <string name="glass_surface_settings_cards_summary">Карточки на страницах настроек, как эта</string>
+    <string name="glass_section_background">Фон</string>
+    <string name="glass_ambient_title">Фоновое свечение</string>
+    <string name="glass_ambient_summary">Мягкий цвет из акцентного цвета и обложки за всем интерфейсом, чтобы стеклу было что показать</string>
+    <string name="glass_ambient_strength_title">Сила свечения</string>
+    <string name="glass_ambient_image_hint">Показывается фоновое изображение приложения, поэтому свечение скрыто.</string>
+    <string name="glass_section_power">Энергопотребление</string>
+    <string name="glass_saver_title">Экономить энергию</string>
+    <string name="glass_saver_summary">Использовать матовую тонировку вместо размытия в реальном времени в режиме энергосбережения, при выключенной анимации или на устройствах с небольшим объёмом памяти</string>
+    <string name="glass_saver_active">Сейчас включено энергосбережение, поэтому стекло матовое.</string>
 </resources>

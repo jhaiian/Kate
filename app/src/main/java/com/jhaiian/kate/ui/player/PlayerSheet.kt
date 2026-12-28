@@ -80,6 +80,16 @@ import com.jhaiian.kate.data.FavoritesStore
 import com.jhaiian.kate.data.Track
 import com.jhaiian.kate.playback.PlayerController
 import com.jhaiian.kate.ui.components.AlbumArt
+import com.jhaiian.kate.ui.components.LocalGlassStyle
+import com.jhaiian.kate.ui.components.ProvideGlassScene
+import com.jhaiian.kate.ui.components.glass
+import com.jhaiian.kate.ui.components.glassChrome
+import com.jhaiian.kate.ui.components.rememberGlass
+import com.jhaiian.kate.ui.components.rememberGlassLayer
+import com.jhaiian.kate.ui.theme.GlassPreferences
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.library.AddToPlaylistDialog
 import com.jhaiian.kate.ui.theme.LocalClintColors
@@ -113,6 +123,7 @@ private const val ArtSwipeFade = 0.5f
 private const val BurstMillis = 650
 private val MiniDismissThreshold = 40.dp
 private const val MiniDismissMillis = 180
+private const val MiniGlassFade = 2.5f
 
 private fun mix(start: Float, stop: Float, fraction: Float): Float = start + (stop - start) * fraction
 
@@ -263,6 +274,15 @@ fun PlayerSheet(
         }
     }
 
+    val glassStyle = LocalGlassStyle.current
+    val glassSampling = glassStyle?.live == true
+    val playerScene = rememberGlassLayer(glassStyle, base = colors.background)
+    val miniGlass = rememberGlass(GlassPreferences.SURFACE_MINI_PLAYER)
+    val artGlass = rememberGlass(GlassPreferences.SURFACE_ARTWORK)
+    val controlsGlass = rememberGlass(GlassPreferences.SURFACE_PLAYER_CONTROLS)
+    val artLayer = rememberLayerBackdrop()
+
+    ProvideGlassScene(playerScene.takeIf { glassSampling && showingFull }) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val widthInt = constraints.maxWidth
         val heightInt = constraints.maxHeight
@@ -282,6 +302,8 @@ fun PlayerSheet(
         val fullArtElevationPx = with(density) { FullArtElevation.toPx() }
         val playerLayout = lookAndFeel.playerLayout
         val cardLayout = playerLayout == PlayerStylePreferences.LAYOUT_CARD
+        val chipsSampled = glassSampling && cardLayout && controlsGlass != null
+        val artSampled = (glassSampling && artGlass != null) || chipsSampled
         val artShadowEnabled = lookAndFeel.playerArtShadow
         val vinylLayout = playerLayout == PlayerStylePreferences.LAYOUT_VINYL
         val cassetteCornerPx = with(density) { CassetteArtCorner.toPx() }
@@ -463,11 +485,18 @@ fun PlayerSheet(
                     alpha = 1f - dismissFade()
                     shape = RoundedCornerShape(mix(miniCornerPx, 0f, p))
                     clip = true
-                    shadowElevation = mix(miniElevationPx, 0f, p) * appear.value
+                    shadowElevation = if (miniGlass != null) 0f else mix(miniElevationPx, 0f, p) * appear.value
                     ambientShadowColor = frameShadow
                     spotShadowColor = frameShadow
                 }
-                .drawBehind { drawRect(lerp(colors.cardBackground, colors.background, state.progress)) }
+                .drawBehind {
+                    val fill = if (miniGlass != null) {
+                        colors.background.copy(alpha = (state.progress * MiniGlassFade).coerceAtMost(1f))
+                    } else {
+                        lerp(colors.cardBackground, colors.background, state.progress)
+                    }
+                    drawRect(fill)
+                }
                 .draggable(
                     state = dragState,
                     orientation = Orientation.Vertical,
@@ -502,6 +531,15 @@ fun PlayerSheet(
                     }
                 )
         ) {
+            if (miniGlass != null && showingMini) {
+                val miniShape = remember(miniCornerPx) { RoundedCornerShape(miniCornerPx) }
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = (1f - state.progress * MiniGlassFade).coerceIn(0f, 1f) }
+                        .glassChrome(miniGlass, miniShape, colors.cardBackground)
+                )
+            }
             Box(
                 modifier = Modifier
                     .layout { measurable, constraints ->
@@ -527,6 +565,7 @@ fun PlayerSheet(
                     onEqualizerClick = { showEqualizer = true },
                     onAudioClick = { showAudio = true },
                     onAddToPlaylistClick = { addToPlaylistIds = listOf(track.id) },
+                    glassScene = playerScene.takeIf { glassSampling },
                     artSlotModifier = Modifier.onGloballyPositioned { coordinates ->
                         val root = fullRoot.coordinates
                         if (root != null && root.isAttached && coordinates.isAttached) {
@@ -737,6 +776,7 @@ fun PlayerSheet(
                 transitionSpec = { artTrackTransition() },
                 modifier = Modifier
                     .fillMaxSize()
+                    .then(if (artSampled) Modifier.layerBackdrop(artLayer) else Modifier)
                     .graphicsLayer {
                         if (vinylLayout) {
                             val p = state.progress
@@ -746,8 +786,14 @@ fun PlayerSheet(
                     },
                 label = "player_art"
             ) { animatedTrack ->
+                val labelArt = rememberLayerBackdrop()
                 Box(modifier = Modifier.fillMaxSize()) {
-                    AlbumArt(track = animatedTrack, modifier = Modifier.fillMaxSize()) {
+                    AlbumArt(
+                        track = animatedTrack,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(if (chipsSampled) Modifier.layerBackdrop(labelArt) else Modifier)
+                    ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -766,6 +812,7 @@ fun PlayerSheet(
                         CardTrackLabels(
                             track = animatedTrack,
                             marquee = showingFull && lookAndFeel.playerMarquee,
+                            backdrop = labelArt.takeIf { chipsSampled },
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
                                 .padding(start = CardInset, bottom = CardInset, end = CardInset * 2 + CardButtonSize)
@@ -773,6 +820,17 @@ fun PlayerSheet(
                         )
                     }
                 }
+            }
+            if (artGlass != null && showingFull) {
+                val artGlassShape = remember(fullArtBounds.width, playerLayout, artShape) {
+                    RoundedCornerShape(fullCornerFor(fullArtBounds.width))
+                }
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = state.progress * state.progress }
+                        .glass(artGlass, artLayer, artGlassShape, Color.Transparent, liveBlur = false, castShadow = false)
+                )
             }
             if (cardLayout) {
                 CardArtButtons(
@@ -785,6 +843,7 @@ fun PlayerSheet(
                         FavoritesStore.toggle(context, track.id)
                     },
                     onMenuClick = { showMenu = true },
+                    backdrop = artLayer.takeIf { chipsSampled },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(CardInset)
@@ -910,6 +969,7 @@ fun PlayerSheet(
         ShuffleModeDialog(visible = showShuffleModes, onDismiss = { showShuffleModes = false })
         AddToPlaylistDialog(trackIds = addToPlaylistIds, onDismiss = { addToPlaylistIds = null })
     }
+    }
 }
 
 internal val CardInset = 12.dp
@@ -917,7 +977,7 @@ internal val CardButtonSize = 44.dp
 private const val CardSurfaceAlpha = 0.82f
 
 @Composable
-internal fun CardTrackLabels(track: Track, marquee: Boolean, modifier: Modifier = Modifier) {
+internal fun CardTrackLabels(track: Track, marquee: Boolean, modifier: Modifier = Modifier, backdrop: Backdrop? = null) {
     val colors = LocalClintColors.current
     val artist = track.artist.ifBlank { stringResource(R.string.player_unknown_artist) }
     val detail = if (track.album.isBlank()) artist else stringResource(R.string.player_card_artist_album, artist, track.album)
@@ -930,25 +990,25 @@ internal fun CardTrackLabels(track: Track, marquee: Boolean, modifier: Modifier 
             color = colors.primary,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            marquee = marquee
+            marquee = marquee,
+            backdrop = backdrop
         )
         CardLabel(
             text = detail,
             color = colors.onSurface,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            marquee = marquee
+            marquee = marquee,
+            backdrop = backdrop
         )
     }
 }
 
 @Composable
-private fun CardLabel(text: String, color: Color, style: TextStyle, fontWeight: FontWeight, marquee: Boolean) {
-    val colors = LocalClintColors.current
+private fun CardLabel(text: String, color: Color, style: TextStyle, fontWeight: FontWeight, marquee: Boolean, backdrop: Backdrop?) {
     Box(
         modifier = Modifier
-            .clip(CircleShape)
-            .background(colors.cardBackground.copy(alpha = CardSurfaceAlpha))
+            .cardChipSurface(backdrop)
             .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
         Text(
@@ -970,7 +1030,8 @@ internal fun CardArtButtons(
     enabled: Boolean,
     onFavoriteToggle: () -> Unit,
     onMenuClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    backdrop: Backdrop? = null
 ) {
     val colors = LocalClintColors.current
     Column(
@@ -985,6 +1046,7 @@ internal fun CardArtButtons(
                 ),
                 tint = if (isFavorite) colors.primary else buttonTint(colors.onSurface),
                 enabled = enabled,
+                backdrop = backdrop,
                 onClick = onFavoriteToggle
             )
         }
@@ -993,6 +1055,7 @@ internal fun CardArtButtons(
             contentDescription = stringResource(R.string.library_menu),
             tint = buttonTint(colors.primary),
             enabled = enabled,
+            backdrop = backdrop,
             onClick = onMenuClick
         )
     }
@@ -1004,15 +1067,14 @@ private fun CardRoundButton(
     contentDescription: String,
     tint: Color,
     enabled: Boolean,
+    backdrop: Backdrop?,
     onClick: () -> Unit
 ) {
-    val colors = LocalClintColors.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(CardButtonSize)
-            .clip(CircleShape)
-            .background(colors.cardBackground.copy(alpha = CardSurfaceAlpha))
+            .cardChipSurface(backdrop)
             .clickable(enabled = enabled, onClick = onClick)
     ) {
         KateIcon(
@@ -1022,6 +1084,18 @@ private fun CardRoundButton(
             modifier = Modifier.size(22.dp)
         )
     }
+}
+
+@Composable
+private fun Modifier.cardChipSurface(backdrop: Backdrop?): Modifier {
+    val colors = LocalClintColors.current
+    val style = rememberGlass(GlassPreferences.SURFACE_PLAYER_CONTROLS)
+    val surface = if (style != null) {
+        glass(style, backdrop, CircleShape, colors.cardBackground, liveBlur = true)
+    } else {
+        background(colors.cardBackground.copy(alpha = CardSurfaceAlpha), CircleShape)
+    }
+    return surface.clip(CircleShape)
 }
 
 private val PanelActions = setOf(PlayerActions.LYRICS, PlayerActions.QUEUE, PlayerActions.EQUALIZER, PlayerActions.AUDIO)

@@ -51,6 +51,7 @@ import com.jhaiian.kate.playback.PlayerController
 import com.jhaiian.kate.playback.ShuffleMode
 import com.jhaiian.kate.playback.ShufflePreferences
 import com.jhaiian.kate.ui.settings.RowDivider
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 
 object ShufflePickRequest {
@@ -165,8 +166,7 @@ fun LibraryShuffleModeHost() {
                 .padding(horizontal = 24.dp, vertical = 24.dp)
                 .widthIn(max = 420.dp)
                 .heightIn(max = screenHeight * 0.85f)
-                .clip(RoundedCornerShape(28.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(28.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(28.dp))
                 .padding(bottom = 10.dp)
         ) {

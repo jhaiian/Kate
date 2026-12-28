@@ -43,8 +43,10 @@ import com.jhaiian.kate.data.Track
 import com.jhaiian.kate.playback.PlayerController
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.components.KatePlayButton
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.player.rememberPlaybackPositionMs
 import com.jhaiian.kate.ui.settings.SectionHeader
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LibraryStylePreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import com.jhaiian.kate.ui.theme.LocalLookAndFeel
@@ -115,8 +117,7 @@ internal fun ContinueListeningCard(onOpenPlayer: () -> Unit) {
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_LIST_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                 .clickable(onClick = onOpenPlayer)
         ) {
             Row(

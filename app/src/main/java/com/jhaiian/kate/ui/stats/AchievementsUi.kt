@@ -95,6 +95,10 @@ import com.jhaiian.kate.data.LibraryStore
 import com.jhaiian.kate.data.ListeningHistory
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
 import com.jhaiian.kate.ui.components.LocalKateHaptics
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.components.glassChrome
+import com.jhaiian.kate.ui.components.rememberGlass
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import kotlinx.coroutines.delay
 import java.text.DateFormat
@@ -256,8 +260,7 @@ internal fun AchievementsCard(onOpen: () -> Unit, modifier: Modifier = Modifier)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_LIST_CARDS, RoundedCornerShape(24.dp), colors.cardBackground)
             .clickable(onClick = onOpen)
             .padding(18.dp)
     ) {
@@ -421,8 +424,7 @@ private fun AchievementTile(state: AchievementState) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_LIST_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
             .border(
                 BorderStroke(1.dp, if (state.unlocked) colors.primary.copy(alpha = 0.35f) else colors.divider.copy(alpha = 0.4f)),
                 RoundedCornerShape(20.dp)
@@ -492,6 +494,7 @@ fun AchievementToastHost(onOpen: () -> Unit) {
     val context = LocalContext.current
     val haptics = LocalKateHaptics.current
     val colors = LocalClintColors.current
+    val glass = rememberGlass(GlassPreferences.SURFACE_DIALOGS)
     val version = ListeningHistory.version
     val librarySize = LibraryStore.tracks.size
     val index = LibraryStore.index
@@ -525,10 +528,17 @@ fun AchievementToastHost(onOpen: () -> Unit) {
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                         .widthIn(max = 480.dp)
                         .fillMaxWidth()
-                        .shadow(12.dp, RoundedCornerShape(22.dp))
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(colors.cardBackground)
-                        .border(BorderStroke(1.dp, colors.primary.copy(alpha = 0.45f)), RoundedCornerShape(22.dp))
+                        .then(
+                            if (glass != null) {
+                                Modifier.glassChrome(glass, ToastShape, colors.cardBackground)
+                            } else {
+                                Modifier
+                                    .shadow(12.dp, ToastShape)
+                                    .background(colors.cardBackground, ToastShape)
+                            }
+                        )
+                        .clip(ToastShape)
+                        .border(BorderStroke(1.dp, colors.primary.copy(alpha = 0.45f)), ToastShape)
                         .clickable {
                             shown = null
                             onOpen()
@@ -565,3 +575,5 @@ fun AchievementToastHost(onOpen: () -> Unit) {
         }
     }
 }
+
+private val ToastShape = RoundedCornerShape(22.dp)

@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.settings
 
+import com.jhaiian.kate.ui.components.GlassTopBarScaffold
 import com.jhaiian.kate.ui.components.KateSlider
 import com.jhaiian.kate.ui.components.kateChoiceText
 import com.jhaiian.kate.ui.components.kateChoice
@@ -87,8 +88,10 @@ import com.jhaiian.kate.data.EqualizerSettings
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
 import com.jhaiian.kate.ui.components.LocalKateHaptics
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.library.PlaylistNameDialog
 import com.jhaiian.kate.ui.theme.ClintSwitch
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 import java.util.Locale
 import kotlin.math.abs
@@ -155,38 +158,42 @@ fun EqualizerScreen(
     }
 
     Box(modifier = modifier.fillMaxSize().background(colors.background)) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
-            ) {
-                KateIconButton(onClick = onBack) {
-                    KateIcon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back),
-                        tint = buttonTint(colors.onSurface)
+        GlassTopBarScaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
+                ) {
+                    KateIconButton(onClick = onBack) {
+                        KateIcon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            tint = buttonTint(colors.onSurface)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.eq_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ClintSwitch(
+                        checked = enabled,
+                        onCheckedChange = {
+                            haptics.toggle(it)
+                            EqualizerSettings.setEnabled(context, it)
+                        }
                     )
                 }
-                Text(
-                    text = stringResource(R.string.eq_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                ClintSwitch(
-                    checked = enabled,
-                    onCheckedChange = {
-                        haptics.toggle(it)
-                        EqualizerSettings.setEnabled(context, it)
-                    }
-                )
             }
+        ) { top ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = LocalBottomContentPadding.current + 24.dp),
+                contentPadding = PaddingValues(top = top, bottom = LocalBottomContentPadding.current + 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 item(key = "curve") {
@@ -243,8 +250,7 @@ fun EqualizerScreen(
                             modifier = Modifier
                                 .padding(horizontal = 20.dp)
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(colors.cardBackground)
+                                .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
                                 .padding(horizontal = 6.dp, vertical = 14.dp)
                                 .alpha(contentAlpha)
                         ) {
@@ -384,8 +390,7 @@ private fun ResponseCurve(gains: List<Float>, preampDb: Float, bassDb: Int, treb
     Canvas(
         modifier = modifier
             .height(150.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
             .semantics { contentDescription = description }
     ) {
         val padding = 12.dp.toPx()
@@ -574,8 +579,7 @@ private fun PreampCard(preampDb: Float, onChange: (Float) -> Unit, modifier: Mod
         modifier = modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -656,8 +660,8 @@ private fun EqActionButton(icon: ImageVector, label: String, onClick: () -> Unit
         horizontalArrangement = Arrangement.Center,
         modifier = modifier
             .defaultMinSize(minHeight = 48.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_SETTINGS_CARDS, EqButtonShape, colors.cardBackground)
+            .clip(EqButtonShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp)
     ) {
@@ -683,8 +687,7 @@ private fun DeletePresetDialog(name: String?, onConfirm: () -> Unit, onDismiss: 
             modifier = Modifier
                 .padding(horizontal = 24.dp)
                 .widthIn(max = 480.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(24.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
         ) {
             Text(
@@ -715,3 +718,5 @@ private fun DeletePresetDialog(name: String?, onConfirm: () -> Unit, onDismiss: 
         }
     }
 }
+
+private val EqButtonShape = RoundedCornerShape(16.dp)

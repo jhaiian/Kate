@@ -2,6 +2,11 @@ package com.jhaiian.kate.ui.library
 
 import com.jhaiian.kate.data.PlayCounts
 import com.jhaiian.kate.data.SmartPlaylistEngine
+import com.jhaiian.kate.ui.components.kateSurface
+import com.jhaiian.kate.ui.components.ProvideGlassContent
+import com.jhaiian.kate.ui.components.glassSource
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LibraryLayoutPreferences
 import com.jhaiian.kate.ui.theme.LookAndFeelSettings
 import com.jhaiian.kate.ui.components.KateIcon
@@ -636,8 +641,7 @@ private fun HomeSection(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_LIST_CARDS, RoundedCornerShape(20.dp), colors.cardBackground)
         ) {
             categories.forEachIndexed { position, category ->
                 if (position > 0) RowDivider(color = colors.divider)
@@ -903,8 +907,7 @@ private fun SharedTransitionScope.LibraryOverflowMenu(
             modifier = Modifier
                 .padding(horizontal = 32.dp)
                 .widthIn(max = 340.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(20.dp), colors.cardBackground)
                 .padding(vertical = 8.dp)
         ) {
             Row(
@@ -1195,6 +1198,7 @@ private fun TileListState(
     val currentTrackId = PlayerController.currentTrack?.id
     val pullState = rememberPullToRefreshState()
     val refreshing = LibraryStore.scanProgress?.phase == ScanPhase.FINDING
+    val glassLayer = rememberLayerBackdrop()
     val morphing = morph.session != null
     val placementSpec: FiniteAnimationSpec<IntOffset>? = if (morphing) {
         null
@@ -1304,6 +1308,7 @@ private fun TileListState(
                 state = pullState,
                 modifier = Modifier
                     .fillMaxSize()
+                    .glassSource(glassLayer, GlassPreferences.SURFACE_DIALOGS)
                     .graphicsLayer { alpha = if (morph.session != null) 0f else 1f },
                 indicator = {
                     PullToRefreshDefaults.Indicator(
@@ -1434,54 +1439,56 @@ private fun TileListState(
                     }
                 }
             }
-            if (sections != null && morph.session == null) {
-                SectionPill(
-                    letter = tiles.getOrNull(firstVisibleTile)?.let { sectionLetter(it.title) },
-                    scrolling = listScrolling
-                )
-                AlphabetRail(
-                    sections = sections,
-                    topPadding = with(density) { headerHeightPx.toDp() },
-                    bottomPadding = bottomInset + 8.dp
-                ) { tileIndex ->
-                    scope.launch {
-                        if (geometry.isGrid) gridState.scrollToItem(tileIndex + 1) else listState.scrollToItem(tileIndex + 1)
-                    }
-                }
-            }
-            JumpToPlayingButton(
-                visible = playingIndex >= 0 && !playingVisible && morph.session == null && selectedIds == null,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = if (sections != null) 44.dp else 20.dp, bottom = bottomInset + 16.dp),
-                onClick = {
-                    val target = playingIndex + 1
-                    scope.launch {
-                        if (geometry.isGrid) {
-                            val columns = geometry.columns.coerceAtLeast(1)
-                            val row = playingIndex / columns
-                            gridState.animateScrollToItem(maxOf(1, (row - 1) * columns + 1))
-                        } else {
-                            listState.animateScrollToItem(maxOf(1, target - 2))
+            ProvideGlassContent(glassLayer) {
+                if (sections != null && morph.session == null) {
+                    SectionPill(
+                        letter = tiles.getOrNull(firstVisibleTile)?.let { sectionLetter(it.title) },
+                        scrolling = listScrolling
+                    )
+                    AlphabetRail(
+                        sections = sections,
+                        topPadding = with(density) { headerHeightPx.toDp() },
+                        bottomPadding = bottomInset + 8.dp
+                    ) { tileIndex ->
+                        scope.launch {
+                            if (geometry.isGrid) gridState.scrollToItem(tileIndex + 1) else listState.scrollToItem(tileIndex + 1)
                         }
                     }
                 }
-            )
-            morph.session?.let { session ->
-                ViewModeMorphOverlay(
-                    morph = morph,
-                    session = session,
-                    geometries = geometries,
-                    header = header
+                JumpToPlayingButton(
+                    visible = playingIndex >= 0 && !playingVisible && morph.session == null && selectedIds == null,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = if (sections != null) 44.dp else 20.dp, bottom = bottomInset + 16.dp),
+                    onClick = {
+                        val target = playingIndex + 1
+                        scope.launch {
+                            if (geometry.isGrid) {
+                                val columns = geometry.columns.coerceAtLeast(1)
+                                val row = playingIndex / columns
+                                gridState.animateScrollToItem(maxOf(1, (row - 1) * columns + 1))
+                            } else {
+                                listState.animateScrollToItem(maxOf(1, target - 2))
+                            }
+                        }
+                    }
                 )
-            }
-            if (resolveSelection != null) {
-                SelectionOverlay(
-                    selectedCount = selectedIds?.size,
-                    resolveTracks = { selectedIds?.let(resolveSelection).orEmpty() },
-                    onSelectAll = { selectedIds = tiles.mapTo(HashSet()) { it.id } },
-                    onClose = { selectedIds = null }
-                )
+                morph.session?.let { session ->
+                    ViewModeMorphOverlay(
+                        morph = morph,
+                        session = session,
+                        geometries = geometries,
+                        header = header
+                    )
+                }
+                if (resolveSelection != null) {
+                    SelectionOverlay(
+                        selectedCount = selectedIds?.size,
+                        resolveTracks = { selectedIds?.let(resolveSelection).orEmpty() },
+                        onSelectAll = { selectedIds = tiles.mapTo(HashSet()) { it.id } },
+                        onClose = { selectedIds = null }
+                    )
+                }
             }
             LibraryOverflowMenu(
                 category = category,

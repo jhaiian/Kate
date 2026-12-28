@@ -147,6 +147,17 @@ import com.jhaiian.kate.data.LyricsRepository
 import com.jhaiian.kate.data.Track
 import com.jhaiian.kate.playback.PlayerController
 import com.jhaiian.kate.ui.components.AlbumArt
+import com.jhaiian.kate.ui.components.GlassSceneBox
+import com.jhaiian.kate.ui.components.ProvideGlassContent
+import com.jhaiian.kate.ui.components.glass
+import com.jhaiian.kate.ui.components.glassFloating
+import com.jhaiian.kate.ui.components.glassSampling
+import com.jhaiian.kate.ui.components.glassSource
+import com.jhaiian.kate.ui.components.rememberGlass
+import com.jhaiian.kate.ui.theme.GlassPreferences
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import androidx.compose.ui.graphics.Shape
 import com.jhaiian.kate.ui.components.ImmersiveEffect
 import com.jhaiian.kate.ui.components.KeepScreenOnEffect
 import com.jhaiian.kate.ui.components.KateControlButton
@@ -174,6 +185,8 @@ private const val BACKWARD_TOLERANCE_MS = 300L
 private val LyricsBackdropBlur = 56.dp
 private val LyricsEdgeFade = 56.dp
 private val LyricsMaxWidth = 760.dp
+private val LyricsControlsShape = RoundedCornerShape(32.dp)
+private val CassetteArtShape = RoundedCornerShape(3.dp)
 private val WideLayoutMinWidth = 720.dp
 private val SwipeDismissDistance = 96.dp
 private const val BackgroundVocalScale = 0.78f
@@ -236,7 +249,7 @@ internal fun LyricsPanel(
                 chromeVisible = false
             }
         }
-        Box(
+        GlassSceneBox(
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(Unit) {
@@ -249,12 +262,15 @@ internal fun LyricsPanel(
                 }
                 .pointerInput(Unit) {
                     detectTapGestures { chromeVisible = !chromeVisible }
+                },
+            glow = settings.lyricsBackground != PlayerStylePreferences.BACKGROUND_IMAGE,
+            backdrop = {
+                LyricsBackdrop(track = track, style = settings.lyricsBackground)
+                if (VisualizerPreferences.PLACE_LYRICS in settings.visualizerPlacements) {
+                    AudioVisualizer(modifier = Modifier.fillMaxSize(), alpha = 0.28f)
                 }
-        ) {
-            LyricsBackdrop(track = track, style = settings.lyricsBackground)
-            if (VisualizerPreferences.PLACE_LYRICS in settings.visualizerPlacements) {
-                AudioVisualizer(modifier = Modifier.fillMaxSize(), alpha = 0.28f)
             }
+        ) {
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
@@ -532,6 +548,8 @@ private fun LyricsPaneArt(track: Track, isPlaying: Boolean, onMenuClick: () -> U
             }
             val shadowColor = colors.primary.copy(alpha = 0.5f)
             val isFavorite = FavoritesStore.isFavorite(track.id)
+            val artLayer = rememberLayerBackdrop()
+            val chipBackdrop = artLayer.takeIf { glassSampling() }
             Box(
                 modifier = modifier
                     .aspectRatio(1f)
@@ -543,10 +561,11 @@ private fun LyricsPaneArt(track: Track, isPlaying: Boolean, onMenuClick: () -> U
                     )
                     .clip(shape)
             ) {
-                LyricsArtImage(track = track, modifier = Modifier.fillMaxSize())
+                LyricsArtImage(track = track, shape = shape, modifier = Modifier.fillMaxSize(), layer = artLayer)
                 CardTrackLabels(
                     track = track,
                     marquee = look.playerMarquee,
+                    backdrop = chipBackdrop,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(start = CardInset, bottom = CardInset, end = CardInset * 2 + CardButtonSize)
@@ -560,6 +579,7 @@ private fun LyricsPaneArt(track: Track, isPlaying: Boolean, onMenuClick: () -> U
                         FavoritesStore.toggle(context, track.id)
                     },
                     onMenuClick = onMenuClick,
+                    backdrop = chipBackdrop,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(CardInset)
@@ -587,11 +607,11 @@ private fun LyricsPaneArt(track: Track, isPlaying: Boolean, onMenuClick: () -> U
                 )
                 LyricsArtImage(
                     track = track,
+                    shape = CircleShape,
                     modifier = Modifier
                         .offset(x = geometry.centerX - geometry.label / 2, y = geometry.centerY - geometry.label / 2)
                         .size(geometry.label)
                         .graphicsLayer { rotationZ = spin.value }
-                        .clip(CircleShape)
                 )
                 Box(
                     modifier = Modifier
@@ -619,10 +639,10 @@ private fun LyricsPaneArt(track: Track, isPlaying: Boolean, onMenuClick: () -> U
                 )
                 LyricsArtImage(
                     track = track,
+                    shape = CassetteArtShape,
                     modifier = Modifier
                         .offset(x = geometry.artX, y = geometry.artY)
                         .size(geometry.art)
-                        .clip(RoundedCornerShape(3.dp))
                 )
             }
         }
@@ -634,27 +654,44 @@ private fun LyricsPaneArt(track: Track, isPlaying: Boolean, onMenuClick: () -> U
             }
             LyricsArtImage(
                 track = track,
-                modifier = modifier
-                    .aspectRatio(1f)
-                    .clip(shape)
+                shape = shape,
+                modifier = modifier.aspectRatio(1f)
             )
         }
     }
 }
 
 @Composable
-private fun LyricsArtImage(track: Track, modifier: Modifier = Modifier) {
+private fun LyricsArtImage(
+    track: Track,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    layer: LayerBackdrop = rememberLayerBackdrop()
+) {
     val colors = LocalClintColors.current
-    AlbumArt(
-        track = track,
-        modifier = modifier.background(colors.surfaceVariant)
-    ) {
-        KateIcon(
-            imageVector = Icons.Filled.MusicNote,
-            contentDescription = null,
-            tint = colors.secondaryText,
-            modifier = Modifier.fillMaxSize(0.4f)
-        )
+    val artGlass = rememberGlass(GlassPreferences.SURFACE_ARTWORK)
+    Box(modifier = modifier.clip(shape)) {
+        AlbumArt(
+            track = track,
+            modifier = Modifier
+                .fillMaxSize()
+                .glassSource(layer, GlassPreferences.SURFACE_ARTWORK, GlassPreferences.SURFACE_PLAYER_CONTROLS)
+                .background(colors.surfaceVariant)
+        ) {
+            KateIcon(
+                imageVector = Icons.Filled.MusicNote,
+                contentDescription = null,
+                tint = colors.secondaryText,
+                modifier = Modifier.fillMaxSize(0.4f)
+            )
+        }
+        if (artGlass != null) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .glass(artGlass, layer.takeIf { glassSampling() }, shape, Color.Transparent, liveBlur = false, castShadow = false)
+            )
+        }
     }
 }
 
@@ -676,10 +713,12 @@ private fun LyricsStage(
     var topReservePx by remember { mutableIntStateOf(0) }
     var bottomReservePx by remember { mutableIntStateOf(0) }
     val synced = (state as? LyricsState.Loaded)?.lyrics?.synced == true
+    val glassLayer = rememberLayerBackdrop()
     Box(modifier = modifier) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .glassSource(glassLayer, GlassPreferences.SURFACE_PLAYER_CONTROLS)
                 .fadingEdges(LyricsEdgeFade)
         ) {
             when (state) {
@@ -711,53 +750,55 @@ private fun LyricsStage(
                 }
             }
         }
-        AnimatedVisibility(
-            visible = chromeVisible,
-            enter = fadeIn(tween(durationMillis = 240)) + slideInVertically(tween(durationMillis = 280)) { -it / 2 },
-            exit = fadeOut(tween(durationMillis = 240)) + slideOutVertically(tween(durationMillis = 280)) { -it / 2 },
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .onSizeChanged { topReservePx = it.height }
-        ) {
-            LyricsTopBar(
-                track = track,
-                showTrackInfo = showTrackInfo,
-                onClose = onClose,
-                onShare = onShare,
-                onEdit = { LyricsMakerRequest.open(track, (state as? LyricsState.Loaded)?.lyrics) },
-                onOffset = onOffset
-            )
-        }
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-        ) {
-            AnimatedVisibility(
-                visible = synced && !follow.following,
-                enter = fadeIn(tween(durationMillis = 200)) + scaleIn(
-                    spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
-                    initialScale = 0.8f
-                ),
-                exit = fadeOut(tween(durationMillis = 160)) + scaleOut(tween(durationMillis = 160), targetScale = 0.8f)
-            ) {
-                JumpToCurrentPill(onClick = { follow.resume() })
-            }
+        ProvideGlassContent(glassLayer) {
             AnimatedVisibility(
                 visible = chromeVisible,
-                enter = fadeIn(tween(durationMillis = 240)) + expandVertically(
-                    tween(durationMillis = 300, easing = FastOutSlowInEasing),
-                    expandFrom = Alignment.Top
-                ),
-                exit = fadeOut(tween(durationMillis = 240)) + shrinkVertically(
-                    tween(durationMillis = 300, easing = FastOutSlowInEasing),
-                    shrinkTowards = Alignment.Top
-                ),
-                modifier = Modifier.onSizeChanged { bottomReservePx = it.height }
+                enter = fadeIn(tween(durationMillis = 240)) + slideInVertically(tween(durationMillis = 280)) { -it / 2 },
+                exit = fadeOut(tween(durationMillis = 240)) + slideOutVertically(tween(durationMillis = 280)) { -it / 2 },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .onSizeChanged { topReservePx = it.height }
             ) {
-                LyricsControls(track = track, isPlaying = isPlaying)
+                LyricsTopBar(
+                    track = track,
+                    showTrackInfo = showTrackInfo,
+                    onClose = onClose,
+                    onShare = onShare,
+                    onEdit = { LyricsMakerRequest.open(track, (state as? LyricsState.Loaded)?.lyrics) },
+                    onOffset = onOffset
+                )
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+            ) {
+                AnimatedVisibility(
+                    visible = synced && !follow.following,
+                    enter = fadeIn(tween(durationMillis = 200)) + scaleIn(
+                        spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+                        initialScale = 0.8f
+                    ),
+                    exit = fadeOut(tween(durationMillis = 160)) + scaleOut(tween(durationMillis = 160), targetScale = 0.8f)
+                ) {
+                    JumpToCurrentPill(onClick = { follow.resume() })
+                }
+                AnimatedVisibility(
+                    visible = chromeVisible,
+                    enter = fadeIn(tween(durationMillis = 240)) + expandVertically(
+                        tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                        expandFrom = Alignment.Top
+                    ),
+                    exit = fadeOut(tween(durationMillis = 240)) + shrinkVertically(
+                        tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                        shrinkTowards = Alignment.Top
+                    ),
+                    modifier = Modifier.onSizeChanged { bottomReservePx = it.height }
+                ) {
+                    LyricsControls(track = track, isPlaying = isPlaying)
+                }
             }
         }
     }
@@ -790,11 +831,21 @@ private fun LyricsTopBar(
     onOffset: (() -> Unit)? = null
 ) {
     val colors = LocalClintColors.current
+    val glass = rememberGlass(GlassPreferences.SURFACE_PLAYER_CONTROLS)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
+            .then(
+                if (glass != null) {
+                    Modifier
+                        .padding(start = ControlsGlassInset, end = ControlsGlassInset, top = 12.dp, bottom = 4.dp)
+                        .glassFloating(glass, CircleShape, colors.cardBackground)
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                } else {
+                    Modifier.padding(start = 4.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
+                }
+            )
     ) {
         KateIconButton(onClick = onClose) {
             KateIcon(
@@ -1403,12 +1454,22 @@ private fun NoLyrics(onMake: () -> Unit, onSearch: () -> Unit) {
 private fun LyricsControls(track: Track, isPlaying: Boolean) {
     val colors = LocalClintColors.current
     val haptics = LocalKateHaptics.current
+    val glass = rememberGlass(GlassPreferences.SURFACE_PLAYER_CONTROLS)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .widthIn(max = LyricsMaxWidth)
             .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 16.dp)
+            .then(
+                if (glass != null) {
+                    Modifier
+                        .padding(start = ControlsGlassInset, end = ControlsGlassInset, top = 8.dp, bottom = 16.dp)
+                        .glassFloating(glass, LyricsControlsShape, colors.cardBackground)
+                        .padding(vertical = ControlsGlassPadding)
+                } else {
+                    Modifier.padding(top = 8.dp, bottom = 16.dp)
+                }
+            )
     ) {
         PlayerSeekBar(track = track, active = true)
         Row(

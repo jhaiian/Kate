@@ -80,7 +80,9 @@ import com.jhaiian.kate.ui.components.KateIconButton
 import com.jhaiian.kate.ui.components.KateTextButton
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.components.buttonTint
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.theme.ClintSwitch
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 
 private val ContentMaxWidth = 760.dp
@@ -152,8 +154,7 @@ private fun DialogCard(content: @Composable () -> Unit) {
         modifier = Modifier
             .padding(horizontal = 24.dp, vertical = 16.dp)
             .widthIn(max = DialogMaxWidth)
-            .clip(shape)
-            .background(colors.cardBackground)
+            .kateSurface(GlassPreferences.SURFACE_DIALOGS, shape, colors.cardBackground)
             .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), shape)
             .verticalScroll(rememberScrollState())
     ) {

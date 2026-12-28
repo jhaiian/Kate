@@ -12,8 +12,10 @@ import androidx.compose.ui.window.DialogProperties
 fun KateWindowDialog(visible: Boolean, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     if (!visible) return
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            content()
+        ProvideSeparateWindowGlass {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                content()
+            }
         }
     }
 }

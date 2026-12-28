@@ -3,6 +3,10 @@ package com.jhaiian.kate.ui.player
 import com.jhaiian.kate.ui.components.KateIcon
 import com.jhaiian.kate.ui.components.buttonTint
 import com.jhaiian.kate.ui.components.KateIconButton
+import com.jhaiian.kate.ui.components.GlassSceneBox
+import com.jhaiian.kate.ui.components.GlassTopBarScaffold
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.unit.Dp
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -69,31 +73,40 @@ internal fun QueuePanel(
     ) {
         BackHandler(onBack = onClose)
         val colors = LocalClintColors.current
-        Box(
+        GlassSceneBox(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.background)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(colors.primary.copy(alpha = 0.16f), Color.Transparent, colors.primary.copy(alpha = 0.08f))
-                    )
-                )
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
                             awaitPointerEvent()
                         }
                     }
-                }
+                },
+            backdrop = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(colors.primary.copy(alpha = 0.16f), Color.Transparent, colors.primary.copy(alpha = 0.08f))
+                            )
+                        )
+                )
+            }
         ) {
-            Column(
+            GlassTopBarScaffold(
                 modifier = Modifier
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                QueueTopBar(onClose = onClose)
-                QueueList(modifier = Modifier.weight(1f).widthIn(max = 720.dp).fillMaxWidth())
+                topBar = { QueueTopBar(onClose = onClose) }
+            ) { top ->
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    QueueList(
+                        topPadding = top,
+                        modifier = Modifier.widthIn(max = 720.dp).fillMaxSize()
+                    )
+                }
             }
         }
     }
@@ -138,7 +151,7 @@ private fun QueueTopBar(onClose: () -> Unit) {
 }
 
 @Composable
-private fun QueueList(modifier: Modifier = Modifier) {
+private fun QueueList(topPadding: Dp, modifier: Modifier = Modifier) {
     val haptics = LocalKateHaptics.current
     val queue = PlayerController.queue
     val currentIndex = PlayerController.currentQueueIndex()
@@ -162,7 +175,8 @@ private fun QueueList(modifier: Modifier = Modifier) {
             onRemove = { index -> PlayerController.removeQueueItem(index) },
             canRemove = { index -> index != currentIndex },
             modifier = Modifier.fillMaxSize(),
-            listState = listState
+            listState = listState,
+            contentPadding = PaddingValues(top = topPadding + 4.dp, bottom = 24.dp)
         )
         JumpToPlayingButton(
             visible = jumpVisible,

@@ -1825,6 +1825,7 @@
         <item>retomar, continuar, autoplay, automático</item>
         <item>vinil, fita, cassete, disco, layout</item>
         <item>bateria, economia, energia</item>
+        <item>vidro, líquido, liquid glass, desfoque, fosco, translúcido, transparente, refração, brilhante, barra superior, cabeçalho</item>
     </string-array>
     <string name="player_background_image">Imagem</string>
     <string name="title_weight_default">Padrão do layout</string>
@@ -2183,4 +2184,55 @@
     <string name="setup_feature_sound_title">Som de primeira</string>
     <string name="setup_feature_lyrics_title">Pra cantar junto</string>
     <string name="setup_feature_style_title">Com a sua cara</string>
+    <string name="glass_title">Vidro líquido</string>
+    <string name="glass_summary_off">Desativado</string>
+    <string name="glass_reset_message">Nível, acabamento, locais, brilho ambiente e economia de energia voltam às configurações originais.</string>
+    <string name="glass_enable_title">Usar vidro líquido</string>
+    <string name="glass_enable_summary">Transforma barras, painéis e cartões em vidro translúcido que desfoca o que está atrás</string>
+    <string name="glass_section_level">Nível</string>
+    <string name="glass_level_frosted">Fosco</string>
+    <string name="glass_level_glossy">Brilhante</string>
+    <string name="glass_level_liquid">Líquido</string>
+    <string name="glass_level_frosted_summary">Desfoque suave com preenchimento colorido e borda fina.</string>
+    <string name="glass_level_glossy_summary">Adiciona uma borda que reflete a luz e cores mais vivas do que está atrás.</string>
+    <string name="glass_level_liquid_summary">Adiciona refração de lente, que curva o que está atrás do vidro perto das bordas.</string>
+    <string name="glass_level_liquid_unsupported">Líquido precisa do Android 13 ou mais recente.</string>
+    <string name="glass_section_finish">Acabamento</string>
+    <string name="glass_blur_title">Desfoque</string>
+    <string name="glass_tint_title">Tonalidade</string>
+    <string name="glass_highlight_title">Brilho da borda</string>
+    <string name="glass_shadow_title">Sombra</string>
+    <string name="glass_refraction_title">Refração</string>
+    <string name="glass_depth_title">Profundidade</string>
+    <string name="glass_depth_summary">Curva mais as bordas do que o centro, como uma lente grossa</string>
+    <string name="glass_fringe_title">Franja colorida</string>
+    <string name="glass_fringe_summary">Separa a luz em um arco-íris suave nas bordas</string>
+    <string name="glass_finish_hint">A tonalidade define quanto da cor do tema preenche o vidro. Valores menores deixam ver mais do fundo.</string>
+    <string name="glass_blur_unsupported">O desfoque ao vivo precisa do Android 12 ou mais recente, então aqui o vidro usa uma tonalidade fosca.</string>
+    <string name="glass_section_surfaces">Onde aparece</string>
+    <string name="glass_surface_navigation">Barra de abas</string>
+    <string name="glass_surface_navigation_summary">A barra inferior ou a barra lateral em telas largas</string>
+    <string name="glass_surface_top_bars">Barras superiores</string>
+    <string name="glass_surface_top_bars_summary">Cabeçalhos de página com a lista rolando por baixo</string>
+    <string name="glass_surface_mini_player">Mini player</string>
+    <string name="glass_surface_mini_player_summary">A barra acima da navegação que mostra o que está tocando</string>
+    <string name="glass_surface_dialogs">Caixas de diálogo e menus</string>
+    <string name="glass_surface_dialogs_summary">Pop-ups, painéis, menus e a barra de seleção</string>
+    <string name="glass_surface_player_controls">Controles do player</string>
+    <string name="glass_surface_player_controls_summary">Barras, botões e etiquetas no player completo e na letra</string>
+    <string name="glass_surface_artwork">Capa do álbum</string>
+    <string name="glass_surface_artwork_summary">Um brilho de vidro sobre a capa no player completo e na letra</string>
+    <string name="glass_surface_list_cards">Cartões da biblioteca</string>
+    <string name="glass_surface_list_cards_summary">Cartões de seção em Biblioteca e Estatísticas</string>
+    <string name="glass_surface_settings_cards">Cartões das configurações</string>
+    <string name="glass_surface_settings_cards_summary">Os cartões das páginas de configurações, como esta</string>
+    <string name="glass_section_background">Fundo</string>
+    <string name="glass_ambient_title">Brilho ambiente</string>
+    <string name="glass_ambient_summary">Cor suave da sua cor de destaque e da capa do álbum atrás de tudo, para o vidro ter o que mostrar</string>
+    <string name="glass_ambient_strength_title">Intensidade do brilho</string>
+    <string name="glass_ambient_image_hint">Sua imagem de fundo do app está aparecendo, então o brilho fica oculto.</string>
+    <string name="glass_section_power">Energia</string>
+    <string name="glass_saver_title">Economizar energia</string>
+    <string name="glass_saver_summary">Usa uma tonalidade fosca no lugar do desfoque ao vivo na Economia de bateria, com animações desligadas ou em celulares com pouca memória</string>
+    <string name="glass_saver_active">A economia de energia está ativa agora, então o vidro usa uma tonalidade fosca.</string>
 </resources>

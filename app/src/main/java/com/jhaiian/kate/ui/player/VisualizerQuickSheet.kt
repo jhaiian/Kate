@@ -1,5 +1,6 @@
 package com.jhaiian.kate.ui.player
 
+import com.jhaiian.kate.ui.components.KateBottomSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -17,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -114,7 +114,7 @@ internal fun VisualizerQuickSheet(onDismiss: () -> Unit) {
         VisualizerPreferences.PLACE_MINI to stringResource(R.string.visualizer_place_mini),
         VisualizerPreferences.PLACE_LYRICS to stringResource(R.string.visualizer_place_lyrics)
     )
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = colors.cardBackground) {
+    KateBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         MatchAppSystemBars()
         Column(modifier = Modifier.nestedScroll(rememberSheetFlingConnection(sheetState, consumeFling = false)).verticalScroll(rememberScrollState())) {
             Text(

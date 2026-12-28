@@ -9,8 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
@@ -20,9 +18,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.jhaiian.kate.ui.components.GlassSceneBox
 import com.jhaiian.kate.ui.components.LocalBottomContentPadding
 import com.jhaiian.kate.ui.settings.EqualizerScreen
-import com.jhaiian.kate.ui.theme.LocalClintColors
 
 @Composable
 internal fun EqualizerPanel(
@@ -37,11 +35,10 @@ internal fun EqualizerPanel(
         exit = fadeOut(tween(durationMillis = 180)) + slideOutVertically(tween(durationMillis = 180)) { it / 14 }
     ) {
         BackHandler(onBack = onClose)
-        val colors = LocalClintColors.current
-        Box(
+        GlassSceneBox(
+            veil = true,
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.background)
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {

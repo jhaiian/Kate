@@ -143,6 +143,12 @@ import com.jhaiian.kate.ui.components.KateControlButton
 import com.jhaiian.kate.ui.components.KatePlayButton
 import com.jhaiian.kate.ui.components.LocalKateHaptics
 import com.jhaiian.kate.ui.components.controlsSpacing
+import com.jhaiian.kate.ui.components.glassPanel
+import com.jhaiian.kate.ui.components.GlassAmbientGlow
+import com.jhaiian.kate.ui.components.rememberGlass
+import com.jhaiian.kate.ui.theme.GlassPreferences
+import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 import com.jhaiian.kate.ui.components.RadioRequest
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -242,6 +248,7 @@ internal fun FullPlayerContent(
     onEqualizerClick: () -> Unit,
     onAudioClick: () -> Unit,
     onAddToPlaylistClick: () -> Unit,
+    glassScene: LayerBackdrop?,
     artSlotModifier: Modifier
 ) {
     val colors = LocalClintColors.current
@@ -291,18 +298,21 @@ internal fun FullPlayerContent(
             .fillMaxSize()
             .visualizerFocusTouch()
     ) {
-        if (active) {
-            when (background) {
-                PlayerStylePreferences.BACKGROUND_DRIFT -> PlayerAmbientBackdrop(backdropFactor)
-                PlayerStylePreferences.BACKGROUND_ARTWORK -> PlayerArtworkBackdrop(track, backdropFactor)
-                PlayerStylePreferences.BACKGROUND_GRADIENT -> PlayerGradientBackdrop(backdropFactor)
-                PlayerStylePreferences.BACKGROUND_IMAGE -> CustomImageBackdrop(look.playerBackgroundImage, look.imageBlur, look.imageDim)
-            }
-            if (focusMode != VisualizerFocus.OFF || VisualizerPreferences.PLACE_BACKGROUND in look.visualizerPlacements) {
-                AudioVisualizer(
-                    modifier = Modifier.fillMaxSize(),
-                    alpha = 0.32f + (1f - focusAlpha) * 0.6f
-                )
+        Box(modifier = Modifier.fillMaxSize().then(if (glassScene != null) Modifier.layerBackdrop(glassScene) else Modifier)) {
+            if (active) {
+                when (background) {
+                    PlayerStylePreferences.BACKGROUND_DRIFT -> PlayerAmbientBackdrop(backdropFactor)
+                    PlayerStylePreferences.BACKGROUND_ARTWORK -> PlayerArtworkBackdrop(track, backdropFactor)
+                    PlayerStylePreferences.BACKGROUND_GRADIENT -> PlayerGradientBackdrop(backdropFactor)
+                    PlayerStylePreferences.BACKGROUND_IMAGE -> CustomImageBackdrop(look.playerBackgroundImage, look.imageBlur, look.imageDim)
+                }
+                GlassAmbientGlow(background != PlayerStylePreferences.BACKGROUND_IMAGE)
+                if (focusMode != VisualizerFocus.OFF || VisualizerPreferences.PLACE_BACKGROUND in look.visualizerPlacements) {
+                    AudioVisualizer(
+                        modifier = Modifier.fillMaxSize(),
+                        alpha = 0.32f + (1f - focusAlpha) * 0.6f
+                    )
+                }
             }
         }
         Column(
@@ -522,13 +532,23 @@ private fun PlayerTopBar(
     onMenuClick: () -> Unit
 ) {
     val colors = LocalClintColors.current
+    val glass = rememberGlass(GlassPreferences.SURFACE_PLAYER_CONTROLS)
     val showTitle = header != PlayerStylePreferences.HEADER_HIDDEN || radioActive
     if (!showTitle && !showCollapse && !showQueue && !showMenu) return
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 4.dp, end = 12.dp, top = 12.dp)
+            .then(
+                if (glass != null) {
+                    Modifier
+                        .padding(start = ControlsGlassInset, end = ControlsGlassInset, top = 12.dp)
+                        .glassPanel(glass, CircleShape, colors.cardBackground)
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                } else {
+                    Modifier.padding(start = 4.dp, end = 12.dp, top = 12.dp)
+                }
+            )
     ) {
         if (showCollapse) {
             KateIconButton(onClick = onCollapse) {
@@ -1190,6 +1210,7 @@ private fun PlayerQuickActionsRow(actions: PlayerQuickActions, modifier: Modifie
     val style = LocalLookAndFeel.current
     val trackId = PlayerController.currentTrack?.id
     val stepMs = style.seekStepSeconds * 1000L
+    val glass = rememberGlass(GlassPreferences.SURFACE_PLAYER_CONTROLS)
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1198,6 +1219,15 @@ private fun PlayerQuickActionsRow(actions: PlayerQuickActions, modifier: Modifie
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
+                .then(
+                    if (glass != null) {
+                        Modifier
+                            .glassPanel(glass, CircleShape, colors.cardBackground)
+                            .padding(vertical = 4.dp)
+                    } else {
+                        Modifier
+                    }
+                )
         ) {
             style.playerQuickList.forEach { action ->
                 val active = actionActive(action, trackId)
@@ -1259,6 +1289,8 @@ private fun QuickActionButton(
 }
 
 private const val BackdropArtSizePx = 48
+internal val ControlsGlassInset = 12.dp
+internal val ControlsGlassPadding = 8.dp
 private val SideControlSlot = 48.dp
 private val BackdropBlur = 48.dp
 
@@ -1268,9 +1300,11 @@ private fun PlaybackControlsRow(
     onShuffleLongPress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalClintColors.current
     val haptics = LocalKateHaptics.current
     val style = LocalLookAndFeel.current
     val spacing = controlsSpacing(style.buttonSpacing)
+    val glass = rememberGlass(GlassPreferences.SURFACE_PLAYER_CONTROLS)
     Column(modifier = modifier.fillMaxWidth()) {
     if (style.visualizerStyle != VisualizerPreferences.STYLE_OFF && VisualizerPreferences.PLACE_STRIP in style.visualizerPlacements) {
         AudioVisualizer(
@@ -1283,7 +1317,21 @@ private fun PlaybackControlsRow(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = spacing.arrangement,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.horizontalPadding)
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (glass != null) {
+                    Modifier
+                        .padding(horizontal = ControlsGlassInset)
+                        .glassPanel(glass, CircleShape, colors.cardBackground)
+                        .padding(
+                            horizontal = (spacing.horizontalPadding - ControlsGlassInset).coerceAtLeast(ControlsGlassPadding),
+                            vertical = ControlsGlassPadding
+                        )
+                } else {
+                    Modifier.padding(horizontal = spacing.horizontalPadding)
+                }
+            )
     ) {
         SlotControl(style.playerSlotLeft, side = true, onShuffleLongPress = onShuffleLongPress)
         SlotControl(style.playerSlotInnerLeft, side = false, onShuffleLongPress = onShuffleLongPress)

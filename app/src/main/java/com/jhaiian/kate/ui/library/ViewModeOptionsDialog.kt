@@ -1,6 +1,7 @@
 package com.jhaiian.kate.ui.library
 
 import com.jhaiian.kate.ui.components.KateIcon
+import com.jhaiian.kate.ui.components.kateSurface
 import com.jhaiian.kate.ui.components.kateTileTint
 import com.jhaiian.kate.ui.components.kateIconTile
 import com.jhaiian.kate.ui.components.buttonTint
@@ -50,6 +51,7 @@ import com.jhaiian.kate.R
 import com.jhaiian.kate.data.LibraryViewMode
 import com.jhaiian.kate.ui.components.KateDialog
 import com.jhaiian.kate.ui.settings.RowDivider
+import com.jhaiian.kate.ui.theme.GlassPreferences
 import com.jhaiian.kate.ui.theme.LocalClintColors
 
 private val ViewModeOptionLabels = mapOf(
@@ -78,8 +80,7 @@ fun ViewModeOptionsDialog(
             modifier = Modifier
                 .padding(horizontal = 32.dp)
                 .widthIn(max = 340.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(colors.cardBackground)
+                .kateSurface(GlassPreferences.SURFACE_DIALOGS, RoundedCornerShape(28.dp), colors.cardBackground)
                 .border(BorderStroke(1.dp, colors.divider.copy(alpha = 0.6f)), RoundedCornerShape(28.dp))
                 .padding(bottom = 10.dp)
         ) {
