@@ -1655,6 +1655,8 @@
     <string name="about_library_coil_usage">Carga portadas e imágenes de artistas.</string>
     <string name="about_library_materialkolor">MaterialKolor by Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">Elige colores de la portada del álbum para dar tema a la app y al reproductor.</string>
+    <string name="about_library_backdrop">Backdrop by Kyant</string>
+    <string name="about_library_backdrop_usage">Dibuja el desenfoque, el brillo de los bordes y la refracción del estilo Liquid Glass.</string>
     <string name="about_library_coroutines">Kotlin Coroutines by JetBrains</string>
     <string name="about_library_coroutines_usage">Mantiene fluidos el análisis y la carga en segundo plano.</string>
     <string name="about_section_attribution">Atribución</string>

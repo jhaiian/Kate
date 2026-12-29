@@ -1622,6 +1622,8 @@
     <string name="about_library_coil_usage">Tải ảnh bìa và ảnh nghệ sĩ.</string>
     <string name="about_library_materialkolor">MaterialKolor của Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">Chọn màu từ ảnh bìa album để tạo giao diện cho ứng dụng và trình phát.</string>
+    <string name="about_library_backdrop">Backdrop của Kyant</string>
+    <string name="about_library_backdrop_usage">Tạo hiệu ứng mờ, viền sáng và khúc xạ cho giao diện Kính lỏng.</string>
     <string name="about_library_coroutines">Kotlin Coroutines của JetBrains</string>
     <string name="about_library_coroutines_usage">Giữ cho việc quét và tải nhạc ở chế độ nền luôn mượt mà.</string>
     <string name="about_section_attribution">Ghi nhận đóng góp</string>

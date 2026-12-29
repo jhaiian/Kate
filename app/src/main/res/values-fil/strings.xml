@@ -1655,6 +1655,8 @@
     <string name="about_library_coil_usage">Naglo-load ng cover art at mga larawan ng artist.</string>
     <string name="about_library_materialkolor">MaterialKolor ni Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">Kumukuha ng kulay mula sa album art para sa tema ng app at player.</string>
+    <string name="about_library_backdrop">Backdrop ni Kyant</string>
+    <string name="about_library_backdrop_usage">Gumagawa ng blur, kinang ng gilid, at refraction para sa Liquid glass na hitsura.</string>
     <string name="about_library_coroutines">Kotlin Coroutines ng JetBrains</string>
     <string name="about_library_coroutines_usage">Pinapanatiling maayos ang pag-scan at pag-load sa background.</string>
     <string name="about_section_attribution">Pagkilala</string>

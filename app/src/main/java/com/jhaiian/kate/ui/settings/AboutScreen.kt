@@ -99,6 +99,7 @@ private val UsedLibraries = listOf(
     UsedLibrary(R.string.about_library_taglib_android, R.string.about_library_taglib_android_usage, "https://github.com/Kyant0/taglib", R.string.about_license_view, "https://github.com/Kyant0/taglib/blob/main/LICENSE"),
     UsedLibrary(R.string.about_library_coil, R.string.about_library_coil_usage, "https://github.com/coil-kt/coil", R.string.about_license_apache, APACHE_URL),
     UsedLibrary(R.string.about_library_materialkolor, R.string.about_library_materialkolor_usage, "https://github.com/jordond/materialkolor", R.string.about_license_mit, MIT_URL),
+    UsedLibrary(R.string.about_library_backdrop, R.string.about_library_backdrop_usage, "https://github.com/Kyant0/AndroidLiquidGlass", R.string.about_license_apache, APACHE_URL),
     UsedLibrary(R.string.about_library_coroutines, R.string.about_library_coroutines_usage, "https://github.com/Kotlin/kotlinx.coroutines", R.string.about_license_apache, APACHE_URL),
     UsedLibrary(R.string.about_library_markwon, R.string.about_library_markwon_usage, "https://github.com/noties/Markwon", R.string.about_license_apache, APACHE_URL),
     UsedLibrary(R.string.about_library_okhttp, R.string.about_library_okhttp_usage, "https://github.com/square/okhttp", R.string.about_license_apache, APACHE_URL)

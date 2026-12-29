@@ -1622,6 +1622,8 @@
     <string name="about_library_coil_usage">Memuat sampul album dan gambar artis.</string>
     <string name="about_library_materialkolor">MaterialKolor by Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">Mengambil warna dari sampul album untuk menata tema aplikasi dan pemutar.</string>
+    <string name="about_library_backdrop">Backdrop by Kyant</string>
+    <string name="about_library_backdrop_usage">Menampilkan blur, kilau tepi, dan refraksi pada tampilan Kaca cair.</string>
     <string name="about_library_coroutines">Kotlin Coroutines by JetBrains</string>
     <string name="about_library_coroutines_usage">Menjaga pemindaian dan pemuatan tetap lancar di latar belakang.</string>
     <string name="about_section_attribution">Atribusi</string>

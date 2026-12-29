@@ -1655,6 +1655,8 @@
     <string name="about_library_coil_usage">Loads cover art and artist images.</string>
     <string name="about_library_materialkolor">MaterialKolor by Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">Picks colors from album art to theme the app and player.</string>
+    <string name="about_library_backdrop">Backdrop by Kyant</string>
+    <string name="about_library_backdrop_usage">Draws the blur, edge highlights, and refraction of the Liquid glass look.</string>
     <string name="about_library_coroutines">Kotlin Coroutines by JetBrains</string>
     <string name="about_library_coroutines_usage">Keeps scanning and loading smooth in the background.</string>
     <string name="about_section_attribution">Attribution</string>

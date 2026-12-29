@@ -1721,6 +1721,8 @@
     <string name="about_library_coil_usage">Загружает обложки и фото исполнителей.</string>
     <string name="about_library_materialkolor">MaterialKolor by Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">Подбирает цвета по обложке альбома для темы приложения и плеера.</string>
+    <string name="about_library_backdrop">Backdrop by Kyant</string>
+    <string name="about_library_backdrop_usage">Рисует размытие, блики на кромках и преломление для стиля «Жидкое стекло».</string>
     <string name="about_library_coroutines">Kotlin Coroutines by JetBrains</string>
     <string name="about_library_coroutines_usage">Обеспечивает плавное сканирование и загрузку в фоне.</string>
     <string name="about_section_attribution">Авторство</string>

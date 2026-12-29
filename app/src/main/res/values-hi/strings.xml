@@ -1655,6 +1655,8 @@
     <string name="about_library_coil_usage">कवर आर्ट और कलाकारों की तस्वीरें लोड करता है।</string>
     <string name="about_library_materialkolor">MaterialKolor by Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">ऐप और प्लेयर की थीम के लिए एल्बम आर्ट से रंग चुनता है।</string>
+    <string name="about_library_backdrop">Backdrop by Kyant</string>
+    <string name="about_library_backdrop_usage">लिक्विड ग्लास लुक का धुंधलापन, किनारों की चमक और अपवर्तन बनाता है।</string>
     <string name="about_library_coroutines">Kotlin Coroutines by JetBrains</string>
     <string name="about_library_coroutines_usage">बैकग्राउंड में स्कैनिंग और लोडिंग को स्मूद रखता है।</string>
     <string name="about_section_attribution">एट्रिब्यूशन</string>

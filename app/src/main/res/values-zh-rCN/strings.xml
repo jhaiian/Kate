@@ -1622,6 +1622,8 @@
     <string name="about_library_coil_usage">加载封面和艺术家图片。</string>
     <string name="about_library_materialkolor">Jordon de Hoog 的 MaterialKolor</string>
     <string name="about_library_materialkolor_usage">从专辑封面中提取颜色，为应用和播放器配色。</string>
+    <string name="about_library_backdrop">Kyant 的 Backdrop</string>
+    <string name="about_library_backdrop_usage">为液态玻璃外观绘制模糊、边缘高光和折射效果。</string>
     <string name="about_library_coroutines">Kotlin 协程（由 JetBrains 开发）</string>
     <string name="about_library_coroutines_usage">让后台的扫描和加载保持流畅。</string>
     <string name="about_section_attribution">致谢</string>

@@ -1655,6 +1655,8 @@
     <string name="about_library_coil_usage">Lädt Cover und Interpretenbilder.</string>
     <string name="about_library_materialkolor">MaterialKolor von Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">Wählt Farben aus dem Albumcover, um App und Player einzufärben.</string>
+    <string name="about_library_backdrop">Backdrop von Kyant</string>
+    <string name="about_library_backdrop_usage">Zeichnet die Unschärfe, Lichtkanten und Lichtbrechung des Liquid-Glass-Looks.</string>
     <string name="about_library_coroutines">Kotlin Coroutines von JetBrains</string>
     <string name="about_library_coroutines_usage">Sorgt dafür, dass Scannen und Laden im Hintergrund flüssig laufen.</string>
     <string name="about_section_attribution">Quellenangaben</string>

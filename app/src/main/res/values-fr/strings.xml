@@ -1688,6 +1688,8 @@
     <string name="about_library_coil_usage">Charge les pochettes et les images d\'artistes.</string>
     <string name="about_library_materialkolor">MaterialKolor par Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">Extrait les couleurs des pochettes pour habiller l\'appli et le lecteur.</string>
+    <string name="about_library_backdrop">Backdrop par Kyant</string>
+    <string name="about_library_backdrop_usage">Dessine le flou, les reflets des bords et la réfraction du style Verre liquide.</string>
     <string name="about_library_coroutines">Kotlin Coroutines par JetBrains</string>
     <string name="about_library_coroutines_usage">Garde l\'analyse et le chargement fluides en arrière-plan.</string>
     <string name="about_section_attribution">Crédits</string>

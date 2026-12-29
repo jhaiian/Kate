@@ -101,6 +101,12 @@ SOFTWARE.
 - **URL:** https://github.com/material-foundation/material-color-utilities
 - The color science behind MaterialKolor.
 
+### Backdrop
+- **Author:** Kyant
+- **License:** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+- **URL:** https://github.com/Kyant0/AndroidLiquidGlass
+- Draws the blur, edge highlights, and refraction of the Liquid glass look (`io.github.kyant0:backdrop`).
+
 ### Kotlin Coroutines
 - **Author:** JetBrains
 - **License:** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)

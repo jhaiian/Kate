@@ -1787,6 +1787,8 @@
     <string name="about_library_coil_usage">تحمّل أغلفة الألبومات وصور الفنانين.</string>
     <string name="about_library_materialkolor">MaterialKolor من Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">تستخرج الألوان من غلاف الألبوم لتلوين التطبيق والمشغّل.</string>
+    <string name="about_library_backdrop">Backdrop من Kyant</string>
+    <string name="about_library_backdrop_usage">ترسم التمويه ولمعان الحواف والانكسار في مظهر الزجاج السائل.</string>
     <string name="about_library_coroutines">Kotlin Coroutines من JetBrains</string>
     <string name="about_library_coroutines_usage">تُبقي الفحص والتحميل في الخلفية سلسين.</string>
     <string name="about_section_attribution">الإسناد</string>

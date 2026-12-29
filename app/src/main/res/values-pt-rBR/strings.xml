@@ -1655,6 +1655,8 @@
     <string name="about_library_coil_usage">Carrega capas de álbuns e imagens de artistas.</string>
     <string name="about_library_materialkolor">MaterialKolor by Jordon de Hoog</string>
     <string name="about_library_materialkolor_usage">Escolhe cores da capa do álbum para dar tema ao app e ao player.</string>
+    <string name="about_library_backdrop">Backdrop by Kyant</string>
+    <string name="about_library_backdrop_usage">Desenha o desfoque, o brilho das bordas e a refração do visual Vidro líquido.</string>
     <string name="about_library_coroutines">Kotlin Coroutines by JetBrains</string>
     <string name="about_library_coroutines_usage">Mantém a verificação e o carregamento fluidos em segundo plano.</string>
     <string name="about_section_attribution">Atribuição</string>
