@@ -232,6 +232,7 @@ internal fun AppIdentitySection() {
         AppLanguage.SYSTEM to stringResource(R.string.language_system),
         "en" to "English",
         "zh-CN" to "简体中文",
+        "zh-TW" to "正體中文",
         "fil" to "Filipino",
         "hi" to "हिन्दी",
         "id" to "Bahasa Indonesia",

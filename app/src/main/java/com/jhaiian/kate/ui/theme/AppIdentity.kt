@@ -75,15 +75,16 @@ object AppIcons {
 
 object AppLanguage {
     const val SYSTEM = ""
-    val Tags = listOf(SYSTEM, "en", "zh-CN", "fil", "hi", "id", "pt-BR", "ru", "es", "vi", "fr", "de", "ar")
+    val Tags = listOf(SYSTEM, "en", "zh-CN", "zh-TW", "fil", "hi", "id", "pt-BR", "ru", "es", "vi", "fr", "de", "ar")
     private const val PREFS_NAME = "app_language"
     private const val KEY_TAG = "tag"
 
     fun get(context: Context): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val locales = context.getSystemService(LocaleManager::class.java)?.applicationLocales
-            val tag = locales?.takeIf { !it.isEmpty }?.get(0)?.language.orEmpty()
-            return Tags.firstOrNull { it.isNotEmpty() && Locale.forLanguageTag(it).language == tag } ?: SYSTEM
+            val locale = locales?.takeIf { !it.isEmpty }?.get(0) ?: return SYSTEM
+            val candidates = Tags.filter { it.isNotEmpty() && Locale.forLanguageTag(it).language == locale.language }
+            return candidates.firstOrNull { Locale.forLanguageTag(it).country == locale.country } ?: candidates.firstOrNull() ?: SYSTEM
         }
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_TAG, SYSTEM)?.takeIf { it in Tags } ?: SYSTEM
     }
